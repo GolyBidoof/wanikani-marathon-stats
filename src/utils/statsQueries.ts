@@ -1,4 +1,5 @@
 import { getMarathonOrder, parseTimeToHours } from './helpers';
+import { DEFAULT_ACCENT_COLOR } from '../theme/colors';
 import { formatMarathonUiLabel } from '../constants/cardCopy';
 import { getEntryUnifiedVolume, isVolumeConversionActive } from './volumeConversion';
 import {
@@ -219,7 +220,7 @@ export function buildChartSeries(
 ): ChartSeries {
   const multi = buildMultiChartSeries(allStats, [metric], {
     ...options,
-    accentColor: '#ff00aa',
+    accentColor: DEFAULT_ACCENT_COLOR,
     normalized: false,
     volumeDisplayAs: options.volumeConversion?.displayAs ?? 'chars',
   });

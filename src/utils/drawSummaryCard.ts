@@ -1,5 +1,12 @@
 import { CANVAS_LAYOUT, seasonEmojis } from '../constants';
 import {
+  CARD_OVERLAY_STOPS,
+  CARD_TEXT,
+  COLORS,
+  accentOutlineColor,
+  withAlpha,
+} from '../theme/colors';
+import {
   cardCopy,
   formatHoursForCard,
   formatSeasonLabel,
@@ -69,6 +76,36 @@ function withJapaneseFonts(font: string, language: CardLanguage): string {
     'Outfit, Open Sans, sans-serif',
     "Outfit, 'Hiragino Sans', 'Noto Sans JP', sans-serif",
   );
+}
+
+const CANVAS_SCALE = 2;
+const BADGE_OUTLINE_COLOR = withAlpha(COLORS.black, 0.85);
+
+function applyCardShadow(canvasCtx: CanvasRenderingContext2D) {
+  canvasCtx.shadowColor = CARD_TEXT.shadow.color;
+  canvasCtx.shadowBlur = CARD_TEXT.shadow.blur * CANVAS_SCALE;
+  canvasCtx.shadowOffsetX = CARD_TEXT.shadow.offsetX * CANVAS_SCALE;
+  canvasCtx.shadowOffsetY = CARD_TEXT.shadow.offsetY * CANVAS_SCALE;
+}
+
+function drawAccentText(
+  canvasCtx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  accentColor: string,
+) {
+  canvasCtx.lineJoin = 'round';
+  canvasCtx.lineWidth = CARD_TEXT.outline.width;
+  canvasCtx.strokeStyle = accentOutlineColor(accentColor);
+  canvasCtx.strokeText(text, x, y);
+  canvasCtx.shadowColor = 'transparent';
+  canvasCtx.shadowBlur = 0;
+  canvasCtx.shadowOffsetX = 0;
+  canvasCtx.shadowOffsetY = 0;
+  canvasCtx.fillStyle = accentColor;
+  canvasCtx.fillText(text, x, y);
+  applyCardShadow(canvasCtx);
 }
 
 function getSidebarHeaderLabel(
@@ -144,23 +181,32 @@ function drawBackgroundImage(
 }
 
 function drawCardChrome(canvasCtx: CanvasRenderingContext2D, accentColor: string) {
-  const gradient = canvasCtx.createLinearGradient(0, 0, CANVAS_LAYOUT.width, 0);
-  gradient.addColorStop(0, 'rgba(0, 0, 0, 0.25)');
-  gradient.addColorStop(1, 'rgba(0, 0, 0, 0.65)');
-  canvasCtx.fillStyle = gradient;
+  const scrim = canvasCtx.createLinearGradient(0, 0, 0, CANVAS_LAYOUT.height);
+  for (const { offset, alpha } of CARD_OVERLAY_STOPS) {
+    scrim.addColorStop(offset, withAlpha(COLORS.bg, alpha));
+  }
+  canvasCtx.fillStyle = scrim;
   canvasCtx.fillRect(0, 0, CANVAS_LAYOUT.width, CANVAS_LAYOUT.height);
 
-  canvasCtx.shadowColor = 'rgba(0, 0, 0, 1)';
-  canvasCtx.shadowBlur = 12;
-  canvasCtx.shadowOffsetY = 2;
+  const inset = CANVAS_LAYOUT.borderInset;
+  const frameX = inset;
+  const frameY = inset;
+  const frameWidth = CANVAS_LAYOUT.width - inset * 2;
+  const frameHeight = CANVAS_LAYOUT.height - inset * 2;
+
+  canvasCtx.strokeStyle = accentOutlineColor(accentColor);
+  canvasCtx.lineWidth = CANVAS_LAYOUT.borderWidth + CARD_TEXT.outline.width;
+  applyCardShadow(canvasCtx);
+  canvasCtx.strokeRect(frameX, frameY, frameWidth, frameHeight);
+
   canvasCtx.strokeStyle = accentColor;
   canvasCtx.lineWidth = CANVAS_LAYOUT.borderWidth;
-  canvasCtx.strokeRect(
-    CANVAS_LAYOUT.borderInset,
-    CANVAS_LAYOUT.borderInset,
-    CANVAS_LAYOUT.width - CANVAS_LAYOUT.borderInset * 2,
-    CANVAS_LAYOUT.height - CANVAS_LAYOUT.borderInset * 2,
-  );
+  canvasCtx.shadowColor = 'transparent';
+  canvasCtx.shadowBlur = 0;
+  canvasCtx.shadowOffsetX = 0;
+  canvasCtx.shadowOffsetY = 0;
+  canvasCtx.strokeRect(frameX, frameY, frameWidth, frameHeight);
+  applyCardShadow(canvasCtx);
 }
 
 /** Draws the title and reports how wide it ended up, so the badge can follow it. */
@@ -171,7 +217,7 @@ function drawHeaderSection(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDraw
   canvasCtx.textAlign = 'left';
   canvasCtx.textBaseline = 'alphabetic';
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTitle, cardLanguage);
-  canvasCtx.fillStyle = '#ffffff';
+  canvasCtx.fillStyle = CARD_TEXT.colors.primary;
   const title = formatCardTitle(
     state.name,
     cardLanguage,
@@ -183,10 +229,7 @@ function drawHeaderSection(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDraw
   const titleWidth = canvasCtx.measureText(title).width;
 
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTagline, cardLanguage);
-  canvasCtx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-  canvasCtx.shadowBlur = 4;
-  canvasCtx.shadowOffsetY = 1;
-  canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+  canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
   canvasCtx.fillText(copy.tagline, CANVAS_LAYOUT.leftX, CANVAS_LAYOUT.taglineBaselineY);
 
   return titleWidth;
@@ -203,26 +246,20 @@ function drawCenterTime(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDrawCon
   const labelY = showAverage ? 242 : 250;
 
   canvasCtx.textAlign = 'center';
-  canvasCtx.shadowBlur = 15;
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTimeBig, cardLanguage);
-  canvasCtx.fillStyle = '#ffffff';
+  canvasCtx.fillStyle = CARD_TEXT.colors.primary;
   canvasCtx.fillText(
     formatHoursForCard(state.time, cardLanguage, cardJaNumberStyle),
     CANVAS_LAYOUT.width / 2,
     timeY,
   );
 
-  canvasCtx.shadowBlur = 5;
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTimeSub, cardLanguage);
-  canvasCtx.fillStyle = accentColor;
-  canvasCtx.fillText(copy.totalTimeRead, CANVAS_LAYOUT.width / 2, labelY);
+  drawAccentText(canvasCtx, copy.totalTimeRead, CANVAS_LAYOUT.width / 2, labelY, accentColor);
 
   if (showAverage) {
-    canvasCtx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-    canvasCtx.shadowBlur = 4;
-    canvasCtx.shadowOffsetY = 1;
-    canvasCtx.font = withJapaneseFonts('600 15px Outfit, Open Sans, sans-serif', cardLanguage);
-    canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontAvgTime, cardLanguage);
+    canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
     canvasCtx.fillText(
       `${copy.averageTime} ${formatHoursForCard(averageHours, cardLanguage, cardJaNumberStyle)}`,
       CANVAS_LAYOUT.width / 2,
@@ -279,15 +316,11 @@ function drawStatsRow(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDrawConte
   const columnSpacing = CANVAS_LAYOUT.width / columnDivisor;
   stats.forEach((stat, index) => {
     const x = columnSpacing * (index + 1);
-    canvasCtx.fillStyle = '#ffffff';
-    canvasCtx.shadowBlur = 6;
+    canvasCtx.fillStyle = CARD_TEXT.colors.primary;
     canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontStatValue, cardLanguage);
     canvasCtx.fillText(stat.value, x, CANVAS_LAYOUT.statY);
-    canvasCtx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-    canvasCtx.shadowBlur = 4;
-    canvasCtx.shadowOffsetY = 1;
     canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontStatLabel, cardLanguage);
-    canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
     canvasCtx.fillText(stat.label, x, CANVAS_LAYOUT.statY + 18);
   });
 }
@@ -318,7 +351,6 @@ function drawEmojiBadge(
   canvasCtx.textAlign = 'center';
   canvasCtx.textBaseline = 'middle';
   canvasCtx.font = CANVAS_LAYOUT.fontBadge;
-  // The badge manages its own shadow; earlier sections leave one behind.
   canvasCtx.shadowColor = 'transparent';
   canvasCtx.shadowBlur = 0;
   canvasCtx.shadowOffsetX = 0;
@@ -337,7 +369,7 @@ function drawEmojiBadge(
       const drawX = centerX - drawWidth / 2;
       const drawY = centerY - drawHeight / 2;
 
-      const outline = badgeOutline(image, CANVAS_LAYOUT.badgeOutlineColor);
+      const outline = badgeOutline(image, BADGE_OUTLINE_COLOR);
       if (outline) {
         for (const [offsetX, offsetY] of BADGE_OUTLINE_OFFSETS) {
           canvasCtx.drawImage(
@@ -356,9 +388,9 @@ function drawEmojiBadge(
 
     // Fallback while the vendored glyph loads (or if its asset is missing).
     if (slot.char) {
-      canvasCtx.shadowColor = CANVAS_LAYOUT.badgeOutlineColor;
+      canvasCtx.shadowColor = BADGE_OUTLINE_COLOR;
       canvasCtx.shadowBlur = 6;
-      canvasCtx.fillStyle = '#ffffff';
+      canvasCtx.fillStyle = CARD_TEXT.colors.primary;
       canvasCtx.fillText(slot.char, centerX, centerY);
       canvasCtx.shadowBlur = 0;
     }
@@ -476,15 +508,15 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
   const effectiveOrder = metricsOrderForConversion(metricsOrder, useVolume) as MetricName[];
 
   canvasCtx.textAlign = 'right';
-  canvasCtx.shadowBlur = 0;
   let yPosition = CANVAS_LAYOUT.historyYStart;
 
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryHeader, cardLanguage);
-  canvasCtx.fillStyle = accentColor;
-  canvasCtx.fillText(
+  drawAccentText(
+    canvasCtx,
     getSidebarHeaderLabel(allStats, excludedMarathons, cardLanguage, cardJaNumberStyle),
     CANVAS_LAYOUT.rightX,
     yPosition,
+    accentColor,
   );
   yPosition += 18;
 
@@ -502,11 +534,8 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
     const emoji = seasonEmojis[season] || '';
     const labelText = formatSeasonLabel(season, year, cardLanguage, cardJaNumberStyle);
 
-    canvasCtx.shadowColor = 'rgba(0, 0, 0, 0.95)';
-    canvasCtx.shadowBlur = 3;
-    canvasCtx.shadowOffsetY = 1;
     canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryLabel, cardLanguage);
-    canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    canvasCtx.fillStyle = CARD_TEXT.colors.primary;
     canvasCtx.fillText(labelText, CANVAS_LAYOUT.rightX, yPosition);
 
     const textWidth = canvasCtx.measureText(labelText).width;
@@ -517,11 +546,7 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
     const metricLine = buildHistoryMetricLine(marathonName, ctx);
     if (metricLine) {
       canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistorySubline, cardLanguage);
-      canvasCtx.lineJoin = 'round';
-      canvasCtx.lineWidth = 2;
-      canvasCtx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
-      canvasCtx.strokeText(metricLine, CANVAS_LAYOUT.rightX, yPosition + 11);
-      canvasCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
       canvasCtx.fillText(metricLine, CANVAS_LAYOUT.rightX, yPosition + 11);
     }
 
@@ -530,8 +555,13 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
 
   if (isTruncated) {
     canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryLabel, cardLanguage);
-    canvasCtx.fillStyle = accentColor;
-    canvasCtx.fillText(cardCopy[cardLanguage].sidebarMore, CANVAS_LAYOUT.rightX, yPosition);
+    drawAccentText(
+      canvasCtx,
+      cardCopy[cardLanguage].sidebarMore,
+      CANVAS_LAYOUT.rightX,
+      yPosition,
+      accentColor,
+    );
   }
 }
 
@@ -550,11 +580,11 @@ export function drawSummaryCard(
   canvasCtx.shadowBlur = 0;
   canvasCtx.shadowOffsetX = 0;
   canvasCtx.shadowOffsetY = 0;
-  canvasCtx.fillStyle = '#232323';
+  canvasCtx.fillStyle = COLORS.surface;
   canvasCtx.fillRect(0, 0, summaryCanvas.width, summaryCanvas.height);
 
   canvasCtx.save();
-  canvasCtx.scale(2, 2);
+  canvasCtx.scale(CANVAS_SCALE, CANVAS_SCALE);
 
   drawBackgroundImage(canvasCtx, bgImage);
   drawCardChrome(canvasCtx, ctx.accentColor);

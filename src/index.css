@@ -1,22 +1,7 @@
 :root {
-  --wk-pink: #ff00aa;
-  --wk-blue: #00aaff;
-  --wk-purple: #a100ff;
-  --wk-charcoal: #232323;
-  --bg-color: #1a1a1a;
-  --card-bg: #232323;
-  --accent-color: var(--wk-pink);
-  --text-primary: #f0f0f0;
-  --text-secondary: #9a9a9a;
-  --border-color: #333;
   --font-ui: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Menlo', 'Courier New', monospace;
   --font-ja: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
-  --panel-bg: rgba(255, 255, 255, 0.03);
-  --panel-border: rgba(255, 255, 255, 0.07);
-  --surface-panel: rgba(30, 30, 30, 0.65);
-  --surface-panel-border: rgba(255, 255, 255, 0.08);
-  --surface-panel-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -122,7 +107,7 @@ header h1 span {
 }
 
 .subtitle {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.75rem;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -139,8 +124,8 @@ header h1 span {
   display: inline-flex;
   margin: 0;
   padding: 3px;
-  background: rgba(18, 18, 18, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--bg-color) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
   border-radius: 999px;
   backdrop-filter: blur(8px);
 }
@@ -151,7 +136,7 @@ header h1 span {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   font: inherit;
   font-size: 0.72rem;
@@ -164,9 +149,9 @@ header h1 span {
 }
 
 .language-toggle button.active {
-  background: #3a3a3a;
+  background: var(--surface-control);
   color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 8%, transparent);
 }
 
 .language-toggle button:focus-visible {
@@ -183,9 +168,9 @@ header h1 span {
 }
 
 .info-btn {
-  background: #333;
-  color: #999;
-  border: 1px solid #444;
+  background: var(--surface-control);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color-strong);
   padding: 6px 14px;
   border-radius: 20px;
   font-size: 0.7rem;
@@ -197,8 +182,8 @@ header h1 span {
 }
 
 .info-btn:hover {
-  background: #444;
-  color: white;
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
 }
 
 .info-panel {
@@ -213,7 +198,7 @@ header h1 span {
 }
 
 .info-content p {
-  color: #bbb;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
   margin-bottom: 15px;
@@ -236,7 +221,7 @@ header h1 span {
 }
 
 .info-link-subtle {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -294,10 +279,10 @@ header h1 span {
 
 .chart-expand-btn,
 .chart-expand-close {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
   border-radius: 8px;
-  color: #f0f0f0;
+  color: var(--text-primary);
   padding: 8px 14px;
   font: inherit;
   font-size: 0.85rem;
@@ -308,7 +293,7 @@ header h1 span {
 .chart-expand-btn:hover,
 .chart-expand-close:hover {
   border-color: var(--accent-color);
-  color: white;
+  color: var(--text-primary);
 }
 
 .chart-expand-overlay {
@@ -320,7 +305,7 @@ header h1 span {
   justify-content: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background: rgba(0, 0, 0, 0.72);
+  background: color-mix(in srgb, var(--color-black) 72%, transparent);
 }
 
 .chart-expand-dialog {
@@ -329,11 +314,11 @@ header h1 span {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #1b1b1b;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-color);
+  border: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
   border-radius: 12px;
   padding: 16px 18px 18px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--color-black) 45%, transparent);
 }
 
 .chart-expand-header {
@@ -374,10 +359,10 @@ header h1 span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-white) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
   border-radius: 999px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   padding: 8px 14px;
   cursor: pointer;
   font-family: inherit;
@@ -391,14 +376,14 @@ header h1 span {
 }
 
 .chart-metric-toggle:hover {
-  color: white;
-  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--color-white) 22%, transparent);
 }
 
 .chart-metric-toggle.active {
-  color: white;
+  color: var(--text-primary);
   font-weight: 700;
-  border-color: color-mix(in srgb, var(--metric-color) 70%, white 10%);
+  border-color: color-mix(in srgb, var(--metric-color) 70%, var(--color-white) 10%);
   background: color-mix(in srgb, var(--metric-color) 18%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--metric-color) 35%, transparent);
 }
@@ -415,7 +400,7 @@ header h1 span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #cfcfcf;
+  color: var(--text-secondary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -430,7 +415,7 @@ header h1 span {
 
 .chart-hint {
   margin: 0 0 14px;
-  color: #8f8f8f;
+  color: var(--text-muted);
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -455,7 +440,7 @@ header h1 span {
 }
 
 .search-status {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.9rem;
   max-width: 500px;
   line-height: 1.5;
@@ -476,7 +461,7 @@ header h1 span {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -489,16 +474,16 @@ header h1 span {
 .range-toggle,
 .sort-toggle {
   display: flex;
-  background: #2a2a2a;
+  background: var(--surface-raised);
   padding: 3px;
   border-radius: 6px;
-  border: 1px solid #3d3d3d;
+  border: 1px solid var(--border-color);
 }
 
 .toggle-btn {
   background: transparent;
   border: none;
-  color: #888;
+  color: var(--text-muted);
   padding: 6px 14px;
   border-radius: 4px;
   cursor: pointer;
@@ -511,13 +496,13 @@ header h1 span {
 }
 
 .toggle-btn:hover {
-  color: #ccc;
+  color: var(--text-secondary);
 }
 
 .toggle-btn.active {
   background: var(--accent-color);
-  color: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  color: var(--text-primary);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-black) 25%, transparent);
 }
 
 .summary-section {
@@ -553,11 +538,12 @@ header h1 span {
 .canvas-wrapper {
   width: 100%;
   max-width: 800px;
-  background: var(--wk-charcoal);
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 0;
   overflow: hidden;
+  box-shadow: var(--surface-panel-shadow);
   display: flex;
   justify-content: center;
   position: relative;
@@ -571,17 +557,6 @@ header h1 span {
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  display: none;
-}
-
-.card-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
-  z-index: 1;
   display: none;
 }
 
@@ -627,12 +602,12 @@ header h1 span {
 }
 
 .customizer-card.expanded {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: color-mix(in srgb, var(--color-white) 14%, transparent);
 }
 
 .customizer-card:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  border-color: color-mix(in srgb, var(--color-white) 12%, transparent);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-black) 40%, transparent);
 }
 
 .customizer-header {
@@ -644,7 +619,7 @@ header h1 span {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  color: white;
+  color: var(--text-primary);
   cursor: pointer;
   font-family: var(--font-ui);
   font-weight: 600;
@@ -668,7 +643,7 @@ header h1 span {
 .customizer-header-summary {
   font-size: 0.72rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -678,13 +653,13 @@ header h1 span {
 }
 
 .customizer-header:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: color-mix(in srgb, var(--color-white) 3%, transparent);
 }
 
 .chevron-icon {
   width: 20px;
   height: 20px;
-  color: rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--color-white) 60%, transparent);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -693,7 +668,7 @@ header h1 span {
 }
 
 .customizer-content {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 6%, transparent);
   padding: 16px 20px 20px;
   display: flex;
   flex-direction: column;
@@ -708,7 +683,7 @@ header h1 span {
   margin-top: 8px;
   padding-top: 14px;
   min-height: 52px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
   background: transparent;
   box-sizing: border-box;
 }
@@ -730,9 +705,9 @@ header h1 span {
   box-sizing: border-box;
   padding: 10px 12px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(18, 18, 18, 0.92);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
+  background: color-mix(in srgb, var(--bg-color) 92%, transparent);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--color-black) 55%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   gap: 12px;
@@ -779,7 +754,7 @@ header h1 span {
   margin: -8px 0 0;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.45);
+  color: color-mix(in srgb, var(--color-white) 45%, transparent);
   text-align: left;
 }
 
@@ -787,16 +762,16 @@ header h1 span {
   margin: 0 0 10px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.72);
+  color: color-mix(in srgb, var(--color-white) 72%, transparent);
   text-align: left;
 }
 
 .customizer-reset-btn {
   appearance: none;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.78);
+  color: color-mix(in srgb, var(--color-white) 78%, transparent);
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: 0.85rem;
@@ -809,9 +784,9 @@ header h1 span {
 }
 
 .customizer-reset-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-white) 6%, transparent);
+  border-color: color-mix(in srgb, var(--color-white) 28%, transparent);
+  color: var(--text-primary);
 }
 
 .customizer-reset-btn:focus-visible {
@@ -870,14 +845,14 @@ header h1 span {
   font-size: 0.72rem;
   text-transform: uppercase;
   font-weight: 700;
-  color: #b8b8b8;
+  color: var(--text-secondary);
   letter-spacing: 0.06em;
   margin-bottom: 2px;
 }
 
 .customizer-options-group {
-  background: rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--color-black) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 5%, transparent);
   border-radius: 8px;
   padding: 12px 14px;
   width: 100%;
@@ -907,8 +882,8 @@ header h1 span {
 }
 
 .color-pill.active {
-  border-color: white;
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-white) 50%, transparent);
 }
 
 .bg-buttons {
@@ -918,9 +893,9 @@ header h1 span {
 }
 
 .bg-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
+  color: color-mix(in srgb, var(--color-white) 60%, transparent);
   padding: 8px 14px;
   border-radius: 6px;
   font-size: 0.8rem;
@@ -930,14 +905,14 @@ header h1 span {
 }
 
 .bg-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border-color: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--color-white) 10%, transparent);
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--color-white) 15%, transparent);
 }
 
 .bg-btn.active {
   background: var(--accent-color);
-  color: white;
+  color: var(--text-primary);
   border-color: transparent;
 }
 
@@ -946,7 +921,7 @@ header h1 span {
   align-items: center;
   gap: 8px;
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   user-select: none;
 }
@@ -969,8 +944,8 @@ header h1 span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-white) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
   border-radius: 8px;
   padding: 8px 12px;
   cursor: pointer;
@@ -979,14 +954,14 @@ header h1 span {
 }
 
 .checkbox-pill-label:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  border-color: color-mix(in srgb, var(--color-white) 15%, transparent);
 }
 
 .checkbox-pill-label.excluded {
   opacity: 0.45;
-  background: rgba(0, 0, 0, 0.2);
-  border-color: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--color-black) 20%, transparent);
+  border-color: color-mix(in srgb, var(--color-white) 3%, transparent);
 }
 
 .checkbox-pill-content {
@@ -1008,7 +983,7 @@ header h1 span {
 .pill-text {
   font-size: 0.8rem;
   font-weight: 600;
-  color: white;
+  color: var(--text-primary);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -1022,9 +997,9 @@ header h1 span {
 }
 
 .action-btn {
-  background: var(--wk-blue);
+  background: var(--color-accent-blue);
   border: none;
-  color: white;
+  color: var(--text-primary);
   padding: 12px 20px;
   border-radius: 6px;
   font-family: inherit;
@@ -1047,12 +1022,12 @@ header h1 span {
 }
 
 .action-btn-secondary {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 12%, transparent);
 }
 
 .action-btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-white) 12%, transparent);
   opacity: 1;
 }
 
@@ -1065,10 +1040,10 @@ header h1 span {
   width: 100%;
   padding: 14px 22px;
   padding-left: 48px;
-  background: #2a2a2a;
+  background: var(--surface-raised);
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  color: white;
+  color: var(--text-primary);
   font-size: 1rem;
   font-family: inherit;
   transition: border-color 0.15s;
@@ -1079,20 +1054,20 @@ header h1 span {
 }
 
 .search-box input:hover {
-  border-color: #444;
+  border-color: var(--border-color-strong);
 }
 
 .search-box input:focus {
   outline: none;
   border-color: var(--accent-color);
-  background: #1a1a1a;
+  background: var(--bg-color);
 }
 
 .search-icon {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   pointer-events: none;
 }
 
@@ -1120,7 +1095,7 @@ header h1 span {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   transition:
     color 0.15s,
@@ -1128,8 +1103,8 @@ header h1 span {
 }
 
 .search-clear:hover {
-  color: #e0e0e0;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--color-white) 6%, transparent);
 }
 
 .search-clear:focus-visible {
@@ -1153,7 +1128,7 @@ header h1 span {
 .placeholder {
   grid-column: 1 / -1;
   padding: 100px 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-style: italic;
   opacity: 0.5;
 }
@@ -1162,21 +1137,15 @@ header h1 span {
   --card-accent: var(--accent-color);
   --card-preview: none;
   background-color: var(--surface-panel);
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(14, 16, 22, 0.56) 0%,
-      rgba(14, 16, 22, 0.78) 55%,
-      rgba(10, 12, 16, 0.88) 100%
-    ),
-    var(--card-preview);
+  background-image: var(--card-overlay), var(--card-preview);
   background-size: cover;
   background-position: center;
-  border: 2px solid color-mix(in srgb, var(--card-accent) 45%, var(--surface-panel-border));
+  border: 2px solid color-mix(in srgb, var(--card-accent) 55%, var(--surface-panel-border));
   border-radius: 8px;
   box-shadow: var(--surface-panel-shadow);
   padding: 0;
   text-align: center;
+  text-shadow: var(--card-text-shadow);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -1186,10 +1155,6 @@ header h1 span {
     border-color 0.2s ease,
     background-color 0.2s ease,
     box-shadow 0.2s ease;
-}
-
-.card--has-preview {
-  border-color: color-mix(in srgb, var(--card-accent) 22%, var(--surface-panel-border));
 }
 
 .card-enter {
@@ -1209,47 +1174,23 @@ header h1 span {
 }
 
 .card:hover {
-  background-color: rgba(36, 36, 36, 0.92);
-  border-color: color-mix(in srgb, var(--card-accent) 32%, var(--surface-panel-border));
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-}
-
-.card--has-preview:hover {
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(22, 22, 22, 0.78) 0%,
-      rgba(18, 18, 18, 0.86) 55%,
-      rgba(14, 14, 14, 0.92) 100%
-    ),
-    var(--card-preview);
+  background-color: color-mix(in srgb, var(--card-bg) 92%, transparent);
+  border-color: color-mix(in srgb, var(--card-accent) 65%, var(--surface-panel-border));
+  box-shadow: var(--card-hover-shadow);
 }
 
 .card:focus-within {
-  border-color: color-mix(in srgb, var(--card-accent) 45%, var(--surface-panel-border));
+  border-color: color-mix(in srgb, var(--card-accent) 70%, var(--surface-panel-border));
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--card-accent) 50%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-accent) 55%, transparent),
     var(--surface-panel-shadow);
 }
 
 .card-header {
   position: relative;
   z-index: 1;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--card-accent) 20%, rgba(0, 0, 0, 0.32)) 0%,
-    transparent 100%
-  );
   padding: 14px 16px 8px;
   margin-bottom: 0;
-}
-
-.card-header:has(.marathon-name-link:hover) {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--card-accent) 30%, rgba(0, 0, 0, 0.32)) 0%,
-    transparent 100%
-  );
 }
 
 .card-body {
@@ -1270,7 +1211,7 @@ header h1 span {
   gap: 0.4rem;
   margin: 0;
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: var(--card-weight-title);
   letter-spacing: 0.02em;
   color: var(--text-primary);
   font-family: var(--font-ui), var(--font-ja), sans-serif;
@@ -1320,8 +1261,8 @@ header h1 span {
 }
 
 .card-year {
-  color: var(--text-secondary);
-  font-weight: 600;
+  color: var(--text-muted);
+  font-weight: var(--card-weight-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1345,25 +1286,24 @@ header h1 span {
   padding: 8px 4px;
   background: none;
   border: none;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
 }
 
 .stat-item--primary {
   flex: 0 0 100%;
   padding: 10px 4px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
 }
 
 .stat-item--primary .stat-value {
   font-size: 1.7rem;
-  font-weight: 800;
+  font-weight: var(--card-weight-hero);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
 
 .stat-item--pace .stat-value {
   font-size: 0.95rem;
-  color: color-mix(in srgb, var(--card-accent) 45%, #ffffff);
+  color: color-mix(in srgb, var(--card-accent) 45%, var(--color-white));
 }
 
 /* No longer needed with flexbox row distribution. */
@@ -1375,8 +1315,8 @@ header h1 span {
 
 .stat-label {
   font-size: 0.65rem;
-  color: #c0c0c0;
-  font-weight: 600;
+  color: var(--text-secondary);
+  font-weight: var(--card-weight-label);
   letter-spacing: 0.07em;
   text-transform: uppercase;
   line-height: 1;
@@ -1384,7 +1324,7 @@ header h1 span {
 
 .stat-value {
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: var(--card-weight-value);
   color: var(--text-primary);
   font-family: var(--font-ui), var(--font-ja), sans-serif;
   font-variant-numeric: tabular-nums;
@@ -1401,11 +1341,11 @@ header h1 span {
   margin-top: auto;
   padding: 10px 2px 0;
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
   background: none;
   color: var(--card-accent);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: var(--card-weight-label);
   line-height: 1;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -1433,14 +1373,14 @@ header h1 span {
   padding: 60px;
   background: var(--card-bg);
   border-radius: 20px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 footer {
   margin-top: 60px;
   padding: 24px 24px 32px;
   border-top: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.85rem;
   display: flex;
   flex-direction: column;
@@ -1460,7 +1400,7 @@ footer {
 }
 
 .error-boundary-message {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   max-width: 420px;
   margin: 0 auto 28px;
   line-height: 1.6;
@@ -1484,7 +1424,7 @@ footer {
 }
 
 .footer-github-link {
-  color: var(--accent-color, #ff00aa);
+  color: var(--accent-color);
   text-decoration: none;
   font-weight: 500;
   transition:
@@ -1498,7 +1438,7 @@ footer {
 }
 
 .footer-meta {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.8rem;
   opacity: 0.85;
 }
@@ -1520,21 +1460,21 @@ footer {
 }
 
 .suggestion-pill {
-  background: #333;
+  background: var(--surface-control);
   padding: 6px 14px;
   border-radius: 20px;
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.2s;
-  border: 1px solid #444;
+  border: 1px solid var(--border-color-strong);
   color: inherit;
   font: inherit;
 }
 
 .suggestion-pill:hover {
-  background: var(--wk-pink);
-  border-color: var(--wk-pink);
-  color: white;
+  background: var(--color-accent-pink);
+  border-color: var(--color-accent-pink);
+  color: var(--text-primary);
 }
 
 .sort-arrows {
@@ -1545,9 +1485,9 @@ footer {
 }
 
 .arrow-btn {
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--color-white) 6%, transparent);
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--color-white) 60%, transparent);
   width: 22px;
   height: 22px;
   border-radius: 4px;
@@ -1572,7 +1512,7 @@ footer {
   font-size: 0.75rem;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   letter-spacing: 1px;
 }
 
@@ -1583,9 +1523,9 @@ footer {
 }
 
 .quick-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.6);
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
+  color: color-mix(in srgb, var(--color-white) 60%, transparent);
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 0.7rem;
@@ -1597,18 +1537,18 @@ footer {
 .quick-btn:hover {
   background: var(--accent-color);
   border-color: var(--accent-color);
-  color: white;
+  color: var(--text-primary);
 }
 
 .volume-conversion-advanced {
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
   text-align: left;
 }
 
 .volume-conversion-hint {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.8rem;
   line-height: 1.5;
   margin: 8px 0 0 28px;
@@ -1626,17 +1566,17 @@ footer {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
 .volume-ratio-input input {
   width: 88px;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
   border-radius: 6px;
-  color: white;
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
@@ -1925,8 +1865,8 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: var(--wk-charcoal);
-  color: var(--text-secondary);
+  background: var(--card-bg);
+  color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1949,9 +1889,9 @@ footer {
   background: linear-gradient(
     110deg,
     transparent 30%,
-    rgba(255, 255, 255, 0.04) 45%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.04) 55%,
+    color-mix(in srgb, var(--color-white) 4%, transparent) 45%,
+    color-mix(in srgb, var(--color-white) 8%, transparent) 50%,
+    color-mix(in srgb, var(--color-white) 4%, transparent) 55%,
     transparent 70%
   );
   background-size: 200% 100%;
@@ -1982,9 +1922,9 @@ footer {
 .skeleton-pill {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    color-mix(in srgb, var(--color-white) 4%, transparent) 25%,
+    color-mix(in srgb, var(--color-white) 8%, transparent) 50%,
+    color-mix(in srgb, var(--color-white) 4%, transparent) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
@@ -2098,17 +2038,6 @@ footer {
     background-color: var(--surface-panel);
     border-color: var(--surface-panel-border);
     box-shadow: var(--surface-panel-shadow);
-  }
-
-  .card--has-preview:hover {
-    background-image:
-      linear-gradient(
-        180deg,
-        rgba(18, 18, 18, 0.82) 0%,
-        rgba(18, 18, 18, 0.9) 55%,
-        rgba(14, 14, 14, 0.94) 100%
-      ),
-      var(--card-preview);
   }
 
   .card-link:hover .card-link-arrow {

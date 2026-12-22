@@ -8,18 +8,11 @@ import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { PUBLIC_DIR, ROOT, writeJson } from './lib/marathonData.ts';
+import { seasonAccentColors, DEFAULT_ACCENT_COLOR } from '../src/theme/colors.ts';
 
 const PREVIEW_DIR = join(PUBLIC_DIR, 'card-previews');
 const OUTPUT_JSON = join(ROOT, 'data', 'card-previews.json');
 const PREVIEW_WIDTH = 320;
-
-const SEASON_FALLBACKS: Record<string, string> = {
-  spring: '#ff00aa',
-  summer: '#ffb800',
-  winter: '#00aaff',
-  fall: '#ff5f00',
-  autumn: '#ff5f00',
-};
 
 export type CardPreviewEntry = {
   preview: string;
@@ -33,7 +26,7 @@ function seasonFromGif(filename: string): string {
 }
 
 function seasonFallback(filename: string): string {
-  return SEASON_FALLBACKS[seasonFromGif(filename)] ?? '#ff00aa';
+  return seasonAccentColors[seasonFromGif(filename)] ?? DEFAULT_ACCENT_COLOR;
 }
 
 function hexFromRgb(r: number, g: number, b: number): string {

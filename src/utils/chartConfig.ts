@@ -3,6 +3,13 @@ import { formatHours } from './helpers';
 import type { ChartMetric } from '../types';
 import i18n from '../i18n';
 import { formatNumber } from './numberFormat';
+import {
+  CHART_COLORS,
+  CHART_METRIC_COLORS,
+  CHART_METRIC_FALLBACK_COLORS,
+  hexToRgb,
+  withAlpha,
+} from '../theme/colors';
 
 export type ChartAxisFamily = 'time' | 'pages' | 'characters' | 'volume' | 'count' | 'normalized';
 
@@ -32,41 +39,6 @@ export function getChartMetricLabel(metric: ChartMetric, language?: string): str
   return i18n.t(`chart.metric.${metric}`, { lng: language });
 }
 
-const HIGH_CONTRAST_METRIC_COLORS: Record<ChartMetric, string> = {
-  time: '#A78BFA',
-  participants: '#FF6B35',
-  characters: '#F72585',
-  pages: '#4CC9F0',
-  sources: '#FFD166',
-  volume: '#06D6A0',
-};
-
-const ACCENT_NEAR_HUES: Array<{ metric: ChartMetric; fallback: string }> = [
-  { metric: 'time', fallback: '#C4B5FD' },
-  { metric: 'pages', fallback: '#90E0EF' },
-  { metric: 'characters', fallback: '#FF85A1' },
-  { metric: 'volume', fallback: '#80ED99' },
-  { metric: 'sources', fallback: '#FFE66D' },
-  { metric: 'participants', fallback: '#FF9E6D' },
-];
-
-function hexToRgb(hexColor: string): [number, number, number] | null {
-  const hex = hexColor.replace('#', '');
-  const normalized =
-    hex.length === 3
-      ? hex
-          .split('')
-          .map((char) => char + char)
-          .join('')
-      : hex;
-  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) return null;
-  return [
-    Number.parseInt(normalized.slice(0, 2), 16),
-    Number.parseInt(normalized.slice(2, 4), 16),
-    Number.parseInt(normalized.slice(4, 6), 16),
-  ];
-}
-
 function colorDistance(left: string, right: string): number {
   const a = hexToRgb(left);
   const b = hexToRgb(right);
@@ -78,9 +50,9 @@ function colorDistance(left: string, right: string): number {
 }
 
 export function chartMetricColor(metric: ChartMetric, accentColor: string): string {
-  let color = HIGH_CONTRAST_METRIC_COLORS[metric];
+  let color = CHART_METRIC_COLORS[metric];
   if (colorDistance(color, accentColor) < 90) {
-    const fallback = ACCENT_NEAR_HUES.find((entry) => entry.metric === metric)?.fallback;
+    const fallback = CHART_METRIC_FALLBACK_COLORS[metric];
     if (fallback) color = fallback;
   }
   return color;
@@ -152,11 +124,7 @@ function formatTooltipLabel(
   return `${metricLabel}: ${formatNumber(value, language)}`;
 }
 
-function hexToRgba(hexColor: string, alpha: number): string {
-  const rgb = hexToRgb(hexColor);
-  if (!rgb) return `rgba(168, 168, 168, ${alpha})`;
-  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
-}
+const CHART_FONT_FAMILY = "'Outfit', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif";
 
 function buildScaleOptions(
   series: MultiChartSeriesData,
@@ -166,14 +134,14 @@ function buildScaleOptions(
 ): NonNullable<ChartOptions<'line'>['scales']> {
   const scales: NonNullable<ChartOptions<'line'>['scales']> = {
     x: {
-      grid: { color: 'rgba(255, 255, 255, 0.06)' },
+      grid: { color: CHART_COLORS.grid },
       title: {
         display: true,
         text: i18n.t('chart.axis.marathon', language ? { lng: language } : undefined),
-        color: '#a8a8a8',
+        color: CHART_COLORS.axisText,
       },
-      ticks: { color: '#a8a8a8', maxRotation: 0, autoSkip: true },
-      border: { color: 'rgba(255, 255, 255, 0.08)' },
+      ticks: { color: CHART_COLORS.axisText, maxRotation: 0, autoSkip: true },
+      border: { color: CHART_COLORS.axisBorder },
     },
   };
 
@@ -185,7 +153,7 @@ function buildScaleOptions(
     const axisColor =
       familyDatasets.length === 1
         ? familyDatasets[0]!.color
-        : familyDatasets[0]?.color || '#a8a8a8';
+        : familyDatasets[0]?.color || CHART_COLORS.axisText;
 
     scales[axisId] = {
       type: 'linear',
@@ -195,17 +163,18 @@ function buildScaleOptions(
       weight: Math.max(1, 4 - sameSideIndex),
       grid: {
         drawOnChartArea: index === 0,
-        color: hexToRgba(axisColor, 0.1),
+        color: CHART_COLORS.grid,
       },
-      border: { display: true, color: axisColor, width: 2 },
+      border: { display: false },
       title: {
         display: true,
         text: axisTitleForFamily(family, volumeDisplayAs, language),
         color: axisColor,
-        font: { weight: 700, size: 11 },
+        font: { family: CHART_FONT_FAMILY, weight: 700, size: 11 },
       },
       ticks: {
         color: axisColor,
+        font: { family: CHART_FONT_FAMILY, weight: 600, size: 11 },
         maxTicksLimit: familiesInUse.length >= 4 ? 4 : 5,
         precision: family === 'normalized' || family === 'time' ? 0 : undefined,
         callback: (value) => formatAxisTick(family, value, language),
@@ -231,13 +200,22 @@ function toChartDatasets(series: MultiChartSeriesData): ChartDataset<'line', num
     data: dataset.values,
     yAxisID: dataset.axisId,
     borderColor: dataset.color,
-    backgroundColor: hexToRgba(dataset.color, series.datasets.length > 3 ? 0.08 : 0.16),
+    backgroundColor: (context) => {
+      const { chart } = context;
+      const area = chart.chartArea;
+      const baseAlpha = series.datasets.length > 3 ? 0.12 : 0.24;
+      if (!area) return withAlpha(dataset.color, baseAlpha);
+      const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      gradient.addColorStop(0, withAlpha(dataset.color, baseAlpha));
+      gradient.addColorStop(1, withAlpha(dataset.color, 0));
+      return gradient;
+    },
     borderWidth: 3,
     borderDash: dashPatterns[index % dashPatterns.length],
     tension: 0.35,
     fill: series.datasets.length <= 3,
     pointBackgroundColor: dataset.color,
-    pointBorderColor: '#121212',
+    pointBorderColor: CHART_COLORS.pointBorder,
     pointBorderWidth: 2,
     pointRadius: 4,
     pointHoverRadius: 7,
@@ -283,20 +261,23 @@ export function buildLineChartConfig(
           position: 'top',
           align: 'center',
           labels: {
-            color: '#d6d6d6',
+            color: CHART_COLORS.legendText,
             usePointStyle: true,
             pointStyle: 'circle',
             padding: 16,
-            font: { size: 12, weight: 600 },
+            font: { family: CHART_FONT_FAMILY, size: 12, weight: 600 },
           },
         },
         tooltip: {
-          backgroundColor: 'rgba(18, 18, 18, 0.92)',
-          titleColor: '#ffffff',
-          bodyColor: '#f0f0f0',
-          borderColor: 'rgba(255, 255, 255, 0.12)',
+          backgroundColor: CHART_COLORS.tooltipBackground,
+          titleColor: CHART_COLORS.tooltipTitle,
+          bodyColor: CHART_COLORS.tooltipBody,
+          borderColor: CHART_COLORS.tooltipBorder,
           borderWidth: 1,
+          cornerRadius: 10,
           padding: 12,
+          titleFont: { family: CHART_FONT_FAMILY, size: 13, weight: 700 },
+          bodyFont: { family: CHART_FONT_FAMILY, size: 12, weight: 600 },
           callbacks: {
             label: (context: TooltipItem<'line'>) => {
               const datasetSeries = series.datasets[context.datasetIndex];

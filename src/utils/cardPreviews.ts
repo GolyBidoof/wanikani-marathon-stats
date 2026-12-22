@@ -1,4 +1,5 @@
 import cardPreviews from '../../data/card-previews.json';
+import { seasonAccentColors } from '../theme/colors';
 import { marathonNameToGif } from './marathonTheme';
 
 export interface CardPreviewMeta {
@@ -6,14 +7,6 @@ export interface CardPreviewMeta {
   accent: string;
   extracted: string;
 }
-
-const SEASON_FALLBACKS: Record<string, string> = {
-  spring: '#ff00aa',
-  summer: '#ffb800',
-  winter: '#00aaff',
-  fall: '#ff5f00',
-  autumn: '#ff5f00',
-};
 
 const catalog = cardPreviews as Record<string, CardPreviewMeta>;
 
@@ -23,11 +16,8 @@ export function getCardPreviewMeta(marathonName: string): CardPreviewMeta | null
 }
 
 export function getMarathonAccentColor(marathonName: string, fallbackAccent?: string): string {
-  const meta = getCardPreviewMeta(marathonName);
-  if (meta?.accent) return meta.accent;
-
   const season = marathonName.split(' ')[0]?.toLowerCase() ?? '';
-  return SEASON_FALLBACKS[season] ?? fallbackAccent ?? '#ff00aa';
+  return seasonAccentColors[season] ?? fallbackAccent ?? seasonAccentColors.spring;
 }
 
 export function getMarathonPreviewUrl(marathonName: string): string | null {

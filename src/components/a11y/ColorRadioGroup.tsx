@@ -1,14 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const COLOR_LABEL_KEYS: Record<string, string> = {
-  '#ff00aa': 'appearance.colors.pink',
-  '#00aaff': 'appearance.colors.blue',
-  '#a100ff': 'appearance.colors.purple',
-  '#ff5f00': 'appearance.colors.orange',
-  '#00d47e': 'appearance.colors.green',
-  '#ffb800': 'appearance.colors.yellow',
-};
+import { ACCENT_COLOR_LABEL_KEYS } from '../../theme/colors';
 
 interface ColorRadioGroupProps {
   label: string;
@@ -27,7 +20,7 @@ export default function ColorRadioGroup({ label, colors, value, onChange }: Colo
       <span id={labelId}>{label}</span>
       <div id="colorPicker" className="color-picker" role="radiogroup" aria-label={label}>
         {colors.map((color) => {
-          const colorLabel = t(COLOR_LABEL_KEYS[color.toLowerCase()] ?? color);
+          const colorLabel = t(ACCENT_COLOR_LABEL_KEYS[color.toLowerCase()] ?? color);
           const isSelected = value.toLowerCase() === color.toLowerCase();
 
           return (

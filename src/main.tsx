@@ -13,7 +13,10 @@ import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/noto-sans-jp/400.css';
 import '@fontsource/noto-sans-jp/600.css';
 import '@fontsource/noto-sans-jp/700.css';
+import { applyThemeTokens } from './theme/colors';
 import './index.css';
+
+applyThemeTokens();
 
 function loadGifler(): Promise<void> {
   if (window.gifler) return Promise.resolve();

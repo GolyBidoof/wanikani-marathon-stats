@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CANVAS_LAYOUT } from '../constants';
 import { drawSummaryCard, type SummaryDrawContext } from './drawSummaryCard';
+import { CARD_TEXT, accentOutlineColor } from '../theme/colors';
 import { expandCombinedMetric, migrateEnabledMetricsForConversion } from './volumeConversion';
 import type { SummaryMetricName } from '../types';
 
 type RecordedOp =
   | { op: 'fill'; fillStyle: string }
   | { op: 'stroke'; strokeStyle: string; lineWidth: number }
+  | { op: 'strokeRect'; strokeStyle: string; lineWidth: number }
   | { op: 'fillText'; text: string; x: number; y: number; textAlign: string }
   | { op: 'drawImage'; args: unknown[]; shadowBlur: number; shadowOffsetY: number };
 
@@ -30,7 +32,9 @@ function createMockCanvas() {
     restore: vi.fn(),
     scale: vi.fn(),
     fillRect: vi.fn(),
-    strokeRect: vi.fn(),
+    strokeRect(this: { strokeStyle: string; lineWidth: number }) {
+      ops.push({ op: 'strokeRect', strokeStyle: this.strokeStyle, lineWidth: this.lineWidth });
+    },
     beginPath: vi.fn(),
     closePath: vi.fn(),
     moveTo: vi.fn(),
@@ -47,6 +51,7 @@ function createMockCanvas() {
     fillText(this: { textAlign: string }, text: string, x: number, y: number) {
       ops.push({ op: 'fillText', text, x, y, textAlign: this.textAlign });
     },
+    strokeText: vi.fn(),
     drawImage(this: { shadowBlur: number; shadowOffsetY: number }, ...args: unknown[]) {
       ops.push({
         op: 'drawImage',
@@ -308,5 +313,33 @@ describe('drawSummaryCard badge', () => {
     expect(width).toBeCloseTo(CANVAS_LAYOUT.badgeSlotSize, 5);
     expect(height).toBeCloseTo(CANVAS_LAYOUT.badgeSlotSize * (31 / 48), 5);
     expect(height).toBeLessThanOrEqual(CANVAS_LAYOUT.badgeSlotSize);
+  });
+});
+
+describe('drawSummaryCard frame', () => {
+  it('outlines the accent frame with the matching accent outline', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas();
+    drawSummaryCard(canvas, null, buildContext({ accentColor: '#a100ff' }));
+
+    const frames = ops.filter((op) => op.op === 'strokeRect');
+    expect(frames).toHaveLength(2);
+    expect(frames[0]).toMatchObject({
+      strokeStyle: accentOutlineColor('#a100ff'),
+      lineWidth: CANVAS_LAYOUT.borderWidth + CARD_TEXT.outline.width,
+    });
+    expect(frames[1]).toMatchObject({
+      strokeStyle: '#a100ff',
+      lineWidth: CANVAS_LAYOUT.borderWidth,
+    });
+  });
+
+  it('keeps the dark outline for blue and brighter accent frames', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas();
+    drawSummaryCard(canvas, null, buildContext({ accentColor: '#00aaff' }));
+
+    const frames = ops.filter((op) => op.op === 'strokeRect');
+    expect(frames[0]).toMatchObject({ strokeStyle: CARD_TEXT.outline.dark });
   });
 });

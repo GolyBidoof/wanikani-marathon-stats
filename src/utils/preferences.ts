@@ -1,4 +1,5 @@
-import { gifBackgrounds, accentColors } from '../constants';
+import { gifBackgrounds } from '../constants';
+import { DEFAULT_ACCENT_COLOR } from '../theme/colors';
 import { detectBrowserLanguage, isAppLanguage, type AppLanguage } from '../i18n';
 import { DEFAULT_CHARS_PER_PAGE } from './volumeConversion';
 import type {
@@ -58,7 +59,7 @@ function buildDefaultPreferences(
 ): PersistedPreferences {
   return {
     currentBg: gifBackgrounds[gifBackgrounds.length - 1] || gifBackgrounds[0] || '',
-    currentAccentColor: accentColors[0],
+    currentAccentColor: DEFAULT_ACCENT_COLOR,
     currentSortMode: 'chrono',
     enabledMetrics: ['time'],
     userMetricsOrder: ['time', 'pages', 'chars', 'sources'],

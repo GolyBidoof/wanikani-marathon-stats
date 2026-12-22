@@ -6,25 +6,14 @@ import {
   savePreferences,
 } from '../utils/preferences';
 import { findCanonicalUsername } from '../utils/username';
-import cardPreviews from '../../data/card-previews.json';
-
-const SEASON_FALLBACKS: Record<string, string> = {
-  spring: '#ff00aa',
-  summer: '#ffb800',
-  winter: '#00aaff',
-  fall: '#ff5f00',
-  autumn: '#ff5f00',
-};
+import { seasonAccentColors } from '../theme/colors';
 
 function accentForBackground(gifFilename: string): string | null {
-  const previewAccent = (cardPreviews as Record<string, { accent?: string }>)[gifFilename]?.accent;
-  if (previewAccent) return previewAccent;
-
   const lowerBg = gifFilename.toLowerCase();
-  if (lowerBg.startsWith('spring')) return SEASON_FALLBACKS.spring;
-  if (lowerBg.startsWith('summer')) return SEASON_FALLBACKS.summer;
-  if (lowerBg.startsWith('winter')) return SEASON_FALLBACKS.winter;
-  if (lowerBg.startsWith('fall') || lowerBg.startsWith('autumn')) return SEASON_FALLBACKS.fall;
+  if (lowerBg.startsWith('spring')) return seasonAccentColors.spring;
+  if (lowerBg.startsWith('summer')) return seasonAccentColors.summer;
+  if (lowerBg.startsWith('winter')) return seasonAccentColors.winter;
+  if (lowerBg.startsWith('fall') || lowerBg.startsWith('autumn')) return seasonAccentColors.fall;
   return null;
 }
 
