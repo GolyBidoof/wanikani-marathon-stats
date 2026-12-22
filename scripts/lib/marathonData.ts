@@ -107,22 +107,25 @@ export function buildUsersList(
   allStats: Record<string, Array<{ user: string }>>,
   preferredUsernameCasing: string[] = [],
 ) {
-  const canonicalUsernameByLowercase = new Map<string, string>();
-
-  for (const username of preferredUsernameCasing) {
-    canonicalUsernameByLowercase.set(username.toLowerCase(), username);
-  }
+  const usernamesByLowercase = new Map<string, string>();
 
   for (const participants of Object.values(allStats)) {
     for (const participant of participants) {
       const lowercaseUsername = participant.user.toLowerCase();
-      if (!canonicalUsernameByLowercase.has(lowercaseUsername)) {
-        canonicalUsernameByLowercase.set(lowercaseUsername, participant.user);
+      if (!usernamesByLowercase.has(lowercaseUsername)) {
+        usernamesByLowercase.set(lowercaseUsername, participant.user);
       }
     }
   }
 
-  return [...canonicalUsernameByLowercase.values()].sort((left, right) =>
+  for (const username of preferredUsernameCasing) {
+    const lowercaseUsername = username.toLowerCase();
+    if (usernamesByLowercase.has(lowercaseUsername)) {
+      usernamesByLowercase.set(lowercaseUsername, username);
+    }
+  }
+
+  return [...usernamesByLowercase.values()].sort((left, right) =>
     left.localeCompare(right, undefined, { sensitivity: 'base' }),
   );
 }
