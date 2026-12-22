@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   cardCopy,
   formatCardNumber,
+  formatCommunityScopeLabel,
   formatHoursForCard,
   formatMarathonUiLabel,
   formatSeasonLabel,
 } from './cardCopy';
+import type { AllStats } from '../types';
 
 describe('formatCardNumber', () => {
   it('formats exact English numbers', () => {
@@ -78,5 +80,64 @@ describe('cardCopy', () => {
     expect(cardCopy.ja.volumeChars).toBe('換算文字');
     expect(cardCopy.en.pagesUnit(1_250)).toBe('1,250 pgs');
     expect(cardCopy.ja.pagesUnit(1_250)).toBe('1千250ページ');
+  });
+});
+
+describe('formatCommunityScopeLabel', () => {
+  const stats: AllStats = {
+    'Fall 2024': [{ user: 'A' }],
+    'Winter 2024': [{ user: 'A' }],
+    'Spring 2025': [{ user: 'A' }],
+    'Summer 2025': [{ user: 'A' }],
+    'Autumn 2025': [{ user: 'A' }],
+    'Winter 2025': [{ user: 'A' }],
+    'Spring 2026': [{ user: 'A' }],
+    'Summer 2026': [{ user: 'A' }],
+    'Autumn 2026': [{ user: 'A' }],
+    'Winter 2026': [{ user: 'A' }],
+  };
+  const allMarathons = Object.keys(stats);
+  const excludingOthers = (...included: string[]) =>
+    new Set(allMarathons.filter((marathon) => !included.includes(marathon)));
+
+  it('uses the all-time label when every marathon is included', () => {
+    expect(formatCommunityScopeLabel(stats, new Set(), 'en')).toBe('ALL TIME');
+    expect(formatCommunityScopeLabel(stats, new Set(), 'ja')).toBe('全期間');
+  });
+
+  it('labels the last four marathons as Last Year', () => {
+    const excluded = excludingOthers('Spring 2026', 'Summer 2026', 'Autumn 2026', 'Winter 2026');
+    expect(formatCommunityScopeLabel(stats, excluded, 'en')).toBe('LAST YEAR');
+    expect(formatCommunityScopeLabel(stats, excluded, 'ja')).toBe('直近1年');
+  });
+
+  it('labels complete season selections and groups Fall with Autumn', () => {
+    expect(
+      formatCommunityScopeLabel(stats, excludingOthers('Spring 2025', 'Spring 2026'), 'en'),
+    ).toBe('SPRINGS');
+    expect(
+      formatCommunityScopeLabel(
+        stats,
+        excludingOthers('Fall 2024', 'Autumn 2025', 'Autumn 2026'),
+        'en',
+      ),
+    ).toBe('AUTUMNS');
+    expect(
+      formatCommunityScopeLabel(
+        stats,
+        excludingOthers('Winter 2024', 'Winter 2025', 'Winter 2026'),
+        'ja',
+      ),
+    ).toBe('冬至');
+  });
+
+  it('labels complete years, partial selections, and empty selections', () => {
+    const year2025 = excludingOthers('Spring 2025', 'Summer 2025', 'Autumn 2025', 'Winter 2025');
+    expect(formatCommunityScopeLabel(stats, year2025, 'en')).toBe('YEAR 2025');
+    expect(formatCommunityScopeLabel(stats, year2025, 'ja')).toBe('2025年');
+    expect(
+      formatCommunityScopeLabel(stats, excludingOthers('Spring 2025', 'Winter 2026'), 'en'),
+    ).toBe('MANUAL');
+    expect(formatCommunityScopeLabel(stats, new Set(allMarathons), 'en')).toBe('NONE');
   });
 });

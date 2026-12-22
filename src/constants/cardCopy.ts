@@ -1,5 +1,12 @@
-import type { CardLanguage, CardTimeDisplay, JaCardNumberStyle, NicknameCase } from '../types';
+import type {
+  AllStats,
+  CardLanguage,
+  CardTimeDisplay,
+  JaCardNumberStyle,
+  NicknameCase,
+} from '../types';
 import i18n from '../i18n';
+import { getMarathonOrder } from '../utils/helpers';
 
 // Matches the official readathon naming: equinoxes + solstices.
 const MARATHON_TERM_JA: Record<string, string> = {
@@ -117,6 +124,10 @@ type CardCopy = {
   sidebarNone: string;
   sidebarAllTime: string;
   sidebarPastYear: string;
+  sidebarSprings: string;
+  sidebarSummers: string;
+  sidebarAutumns: string;
+  sidebarWinters: string;
   sidebarManual: string;
   sidebarMore: string;
   pagesUnit: (count: number, options?: CardNumberFormatOptions) => string;
@@ -142,6 +153,10 @@ function buildCardCopy(language: CardLanguage): CardCopy {
     sidebarNone: translate('sidebarNone'),
     sidebarAllTime: translate('sidebarAllTime'),
     sidebarPastYear: translate('sidebarPastYear'),
+    sidebarSprings: translate('sidebarSprings'),
+    sidebarSummers: translate('sidebarSummers'),
+    sidebarAutumns: translate('sidebarAutumns'),
+    sidebarWinters: translate('sidebarWinters'),
     sidebarManual: translate('sidebarManual'),
     sidebarMore: translate('sidebarMore'),
     pagesUnit: (count, options) =>
@@ -289,4 +304,58 @@ export function formatSidebarYear(year: string, jaNumberStyle: JaCardNumberStyle
     return year;
   }
   return `${year}年`;
+}
+
+function normalizeSeason(season: string): string {
+  return season === 'Fall' ? 'Autumn' : season;
+}
+
+export function formatCommunityScopeLabel(
+  allStats: AllStats,
+  excluded: Set<string>,
+  language: CardLanguage,
+  jaNumberStyle: JaCardNumberStyle = 'words',
+): string {
+  const copy = cardCopy[language];
+  const allMarathons = getMarathonOrder(allStats);
+  const includedMarathons = allMarathons.filter((marathon) => !excluded.has(marathon));
+
+  if (includedMarathons.length === 0) return copy.sidebarNone;
+  if (includedMarathons.length === allMarathons.length) return copy.sidebarAllTime;
+
+  const recentMarathons = allMarathons.slice(-4);
+  if (
+    includedMarathons.length === 4 &&
+    includedMarathons.every((marathon) => recentMarathons.includes(marathon))
+  ) {
+    return copy.sidebarPastYear;
+  }
+
+  const seasons = new Set(
+    includedMarathons.map((marathon) => normalizeSeason(marathon.split(' ')[0])),
+  );
+  if (seasons.size === 1) {
+    const season = [...seasons][0];
+    const seasonMarathons = allMarathons.filter(
+      (marathon) => normalizeSeason(marathon.split(' ')[0]) === season,
+    );
+    if (includedMarathons.length === seasonMarathons.length) {
+      if (season === 'Spring') return copy.sidebarSprings;
+      if (season === 'Summer') return copy.sidebarSummers;
+      if (season === 'Autumn') return copy.sidebarAutumns;
+      if (season === 'Winter') return copy.sidebarWinters;
+    }
+  }
+
+  const years = includedMarathons.map((marathon) => marathon.split(' ').pop()!);
+  const uniqueYears = [...new Set(years)];
+  if (uniqueYears.length === 1) {
+    const year = uniqueYears[0];
+    const yearMarathons = allMarathons.filter((marathon) => marathon.endsWith(year));
+    if (includedMarathons.length === yearMarathons.length) {
+      return language === 'ja' ? formatSidebarYear(year, jaNumberStyle) : `YEAR ${year}`;
+    }
+  }
+
+  return copy.sidebarManual;
 }

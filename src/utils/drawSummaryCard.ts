@@ -9,13 +9,13 @@ import {
 } from '../theme/colors';
 import {
   cardCopy,
+  formatCommunityScopeLabel,
   formatHoursForCard,
   formatSeasonLabel,
   formatCardTitle,
   formatCardNumber,
-  formatSidebarYear,
 } from '../constants/cardCopy';
-import { getMarathonOrder, parseTimeToHours } from './helpers';
+import { parseTimeToHours } from './helpers';
 import { computeCommunityTotals, findUserEntry } from './statsQueries';
 import {
   getUnifiedVolume,
@@ -201,40 +201,6 @@ function drawAccentText(
   canvasCtx.fillStyle = accentTextColor(accentColor);
   canvasCtx.fillText(text, x, y);
   applyCardShadow(canvasCtx);
-}
-
-function getSidebarHeaderLabel(
-  allStats: AllStats,
-  excluded: Set<string>,
-  language: CardLanguage,
-  jaNumberStyle: JaCardNumberStyle,
-) {
-  const copy = cardCopy[language];
-  const allMarathons = getMarathonOrder(allStats);
-  const includedMarathons = allMarathons.filter((marathon) => !excluded.has(marathon));
-
-  if (includedMarathons.length === 0) return copy.sidebarNone;
-  if (includedMarathons.length === allMarathons.length) return copy.sidebarAllTime;
-
-  const recentMarathons = allMarathons.slice(-4);
-  if (
-    includedMarathons.length === 4 &&
-    includedMarathons.every((m) => recentMarathons.includes(m))
-  ) {
-    return copy.sidebarPastYear;
-  }
-
-  const years = includedMarathons.map((marathon) => marathon.split(' ').pop()!);
-  const uniqueYears = [...new Set(years)];
-  if (uniqueYears.length === 1) {
-    const year = uniqueYears[0];
-    const yearMarathons = allMarathons.filter((marathon) => marathon.endsWith(year));
-    if (includedMarathons.length === yearMarathons.length) {
-      return language === 'ja' ? formatSidebarYear(year, jaNumberStyle) : `YEAR ${year}`;
-    }
-  }
-
-  return copy.sidebarManual;
 }
 
 function drawBackgroundImage(
@@ -710,7 +676,7 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryHeader, cardLanguage);
   const headerText = fitTextWithEllipsis(
     canvasCtx,
-    getSidebarHeaderLabel(allStats, excludedMarathons, cardLanguage, cardJaNumberStyle),
+    formatCommunityScopeLabel(allStats, excludedMarathons, cardLanguage, cardJaNumberStyle),
     HISTORY_MAX_WIDTH,
   );
   maxWidthUsed = Math.max(maxWidthUsed, canvasCtx.measureText(headerText).width);

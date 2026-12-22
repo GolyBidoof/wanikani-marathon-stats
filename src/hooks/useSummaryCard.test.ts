@@ -62,7 +62,7 @@ describe('community summary card hooks', () => {
 
     expect(result.current.isCommunityAllTime).toBe(true);
     expect(result.current.state).toMatchObject({
-      name: 'ALL TIME',
+      name: 'MANUAL',
       count: 1,
       pages: 40,
       chars: 4000,
@@ -70,6 +70,19 @@ describe('community summary card hooks', () => {
       history: ['Winter 2026', 'Summer 2025'],
     });
     expect(result.current.excludedMarathons).toEqual(new Set(['Winter 2025']));
+  });
+
+  it('updates the all-time card title to match a complete season selection', () => {
+    useAppStore.setState({
+      communityView: 'allTime',
+      communityExcludedMarathons: new Set(['Summer 2025']),
+    });
+
+    const { result } = renderHook(() =>
+      useSummaryDrawContext('community', sampleStats, ['Alice', 'Bob']),
+    );
+
+    expect(result.current.state.name).toBe('WINTERS');
   });
 
   it('hides the all-time card when no marathons are selected', () => {

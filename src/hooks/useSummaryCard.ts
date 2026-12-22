@@ -9,7 +9,7 @@ import {
   getCommunityMarathonNames,
   sortMarathonNames,
 } from '../utils/statsQueries';
-import { cardCopy } from '../constants/cardCopy';
+import { formatCommunityScopeLabel } from '../constants/cardCopy';
 import { describeBadge, emojiAssetPaths, resolveEmojiList } from '../constants/emoji';
 import {
   expandCombinedMetric,
@@ -210,7 +210,12 @@ export function useSummaryDrawContext(
   const cardTitle = isExactMatch
     ? displayName
     : isCommunityAllTime
-      ? cardCopy[cardLanguage].sidebarAllTime
+      ? formatCommunityScopeLabel(
+          allStats,
+          effectiveExcludedMarathons,
+          cardLanguage,
+          cardJaNumberStyle,
+        )
       : selectedMarathon;
   const badge = useMemo(
     () => (isExactMatch ? findLatestUserBadge(allStats, exactUsername) : undefined),
