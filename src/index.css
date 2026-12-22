@@ -1165,15 +1165,15 @@ header h1 span {
   background-image:
     linear-gradient(
       180deg,
-      rgba(18, 18, 18, 0.82) 0%,
-      rgba(18, 18, 18, 0.9) 55%,
-      rgba(14, 14, 14, 0.94) 100%
+      rgba(14, 16, 22, 0.56) 0%,
+      rgba(14, 16, 22, 0.78) 55%,
+      rgba(10, 12, 16, 0.88) 100%
     ),
     var(--card-preview);
   background-size: cover;
   background-position: center;
-  border: 1px solid var(--surface-panel-border);
-  border-radius: 10px;
+  border: 2px solid color-mix(in srgb, var(--card-accent) 45%, var(--surface-panel-border));
+  border-radius: 8px;
   box-shadow: var(--surface-panel-shadow);
   padding: 0;
   text-align: center;
@@ -1235,25 +1235,31 @@ header h1 span {
 .card-header {
   position: relative;
   z-index: 1;
-  background: color-mix(in srgb, var(--card-accent) 18%, rgba(0, 0, 0, 0.35));
-  border-top: 3px solid var(--card-accent);
-  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 28%, transparent);
-  padding: 10px 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--card-accent) 20%, rgba(0, 0, 0, 0.32)) 0%,
+    transparent 100%
+  );
+  padding: 14px 16px 8px;
   margin-bottom: 0;
 }
 
 .card-header:has(.marathon-name-link:hover) {
-  background: color-mix(in srgb, var(--card-accent) 26%, rgba(0, 0, 0, 0.35));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--card-accent) 30%, rgba(0, 0, 0, 0.32)) 0%,
+    transparent 100%
+  );
 }
 
 .card-body {
   position: relative;
   z-index: 1;
-  padding: 10px 12px 12px;
+  padding: 6px 16px 14px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
 }
 
@@ -1320,8 +1326,9 @@ header h1 span {
 }
 
 .stats-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
   gap: 8px;
   margin: 0;
 }
@@ -1330,37 +1337,36 @@ header h1 span {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
+  justify-content: flex-end;
+  gap: 0.28rem;
   margin: 0;
+  flex: 1 1 0;
   min-width: 0;
-  min-height: 3.35rem;
-  padding: 8px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(2px);
+  padding: 8px 4px;
+  background: none;
+  border: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
 }
 
 .stat-item--primary {
-  grid-column: 1 / -1;
-  min-height: 3.8rem;
-  padding: 10px 10px;
-  background: color-mix(in srgb, var(--card-accent) 10%, rgba(255, 255, 255, 0.04));
-  border-color: color-mix(in srgb, var(--card-accent) 24%, rgba(255, 255, 255, 0.07));
+  flex: 0 0 100%;
+  padding: 10px 4px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .stat-item--primary .stat-value {
-  font-size: 1.45rem;
+  font-size: 1.7rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
 }
 
-/* Stretch a lone final metric so the bottom row doesn’t leave an empty cell. */
-.stats-list > .stat-item:not(.stat-item--primary):last-child:nth-child(even) {
-  grid-column: 1 / -1;
+.stat-item--pace .stat-value {
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--card-accent) 45%, #ffffff);
 }
+
+/* No longer needed with flexbox row distribution. */
 
 .stat-label,
 .stat-value {
@@ -1390,29 +1396,23 @@ header h1 span {
 .card-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
+  justify-content: flex-end;
+  gap: 0.35rem;
   margin-top: auto;
-  min-height: 2.4rem;
-  padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  padding: 10px 2px 0;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: none;
   color: var(--card-accent);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .card-link:hover {
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--card-accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--card-accent) 40%, transparent);
 }
 
 .card-link:focus-visible {

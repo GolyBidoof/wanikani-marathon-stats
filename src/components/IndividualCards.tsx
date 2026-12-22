@@ -159,6 +159,35 @@ function formatCombinedDisplay(value: number, unit: VolumeDisplayUnit, language:
   return String(Math.round(value * 10) / 10);
 }
 
+function formatHumanTime(time: string | undefined, language: CardLanguage): string | null {
+  if (!time?.trim()) return null;
+  const parts = time.trim().split(':').map(Number);
+  if (parts.some((n) => !Number.isFinite(n))) return time;
+  const [hours = 0, minutes = 0, seconds = 0] = parts;
+  if (language === 'ja') {
+    const out: string[] = [];
+    if (hours > 0) out.push(`${hours}時間`);
+    if (minutes > 0 || (hours > 0 && seconds > 0)) out.push(`${minutes}分`);
+    if (seconds > 0 || out.length === 0) out.push(`${seconds}秒`);
+    return out.join('');
+  }
+  const out: string[] = [];
+  if (hours > 0) out.push(`${hours}h`);
+  if (minutes > 0 || (hours > 0 && seconds > 0))
+    out.push(`${String(minutes).padStart(hours > 0 ? 2 : 1, '0')}m`);
+  if (seconds > 0 || out.length === 0)
+    out.push(`${String(seconds).padStart(out.length > 0 ? 2 : 1, '0')}s`);
+  return out.join(' ');
+}
+
+function getTimeHours(time: string | undefined): number {
+  if (!time?.trim()) return 0;
+  const parts = time.trim().split(':').map(Number);
+  if (parts.some((n) => !Number.isFinite(n))) return 0;
+  const [h = 0, m = 0, s = 0] = parts;
+  return h + m / 60 + s / 3600;
+}
+
 function formatStatValue(value: number | string | undefined, language: string): string {
   if (value == null || value === '') return '—';
   const asNumber = typeof value === 'number' ? value : Number(value);
@@ -216,7 +245,16 @@ function UserMarathonCard({
     volumeUnit === 'pages'
       ? t('individualCards.combinedPages')
       : t('individualCards.combinedCharacters');
-  const timeDisplay = time?.trim() ? time : t('common.notAvailable');
+  const timeDisplay = formatHumanTime(time, cardLanguage) ?? t('common.notAvailable');
+  const hours = getTimeHours(time);
+  const pagesUnit = cardLanguage === 'ja' ? 'ページ/時' : 'p/hr';
+  const charsUnit = cardLanguage === 'ja' ? '文字/時' : 'c/hr';
+  const paceLabel = (() => {
+    if (hours <= 0 || !showCombined || unifiedVolume == null || unifiedVolume <= 0) return null;
+    return volumeUnit === 'pages'
+      ? `${formatCombinedDisplay(unifiedVolume / hours, 'pages', cardLanguage)} ${pagesUnit}`
+      : `${formatNumber(Math.round(unifiedVolume / hours), cardLanguage)} ${charsUnit}`;
+  })();
   const hasLink = Boolean(url);
 
   const titleContent = (
@@ -283,30 +321,16 @@ function UserMarathonCard({
               {timeDisplay}
             </dd>
           </div>
-          {showPages && (
+          {showPages && !isMissingStat(pages) && (
             <div className="stat-item">
               <dt className="stat-label">{t('individualCards.pages')}</dt>
-              <dd
-                className="stat-value"
-                aria-label={
-                  isMissingStat(pages) ? t('individualCards.pagesUnavailable') : undefined
-                }
-              >
-                {formatStatValue(pages, cardLanguage)}
-              </dd>
+              <dd className="stat-value">{formatStatValue(pages, cardLanguage)}</dd>
             </div>
           )}
-          {showCharacters && (
+          {showCharacters && !isMissingStat(characters) && (
             <div className="stat-item">
               <dt className="stat-label">{t('individualCards.characters')}</dt>
-              <dd
-                className="stat-value"
-                aria-label={
-                  isMissingStat(characters) ? t('individualCards.charactersUnavailable') : undefined
-                }
-              >
-                {formatStatValue(characters, cardLanguage)}
-              </dd>
+              <dd className="stat-value">{formatStatValue(characters, cardLanguage)}</dd>
             </div>
           )}
           {showCombined && unifiedVolume != null && (
@@ -317,17 +341,16 @@ function UserMarathonCard({
               </dd>
             </div>
           )}
-          {showSources && (
+          {showSources && !isMissingStat(sources) && (
             <div className="stat-item">
               <dt className="stat-label">{t('individualCards.sources')}</dt>
-              <dd
-                className="stat-value"
-                aria-label={
-                  isMissingStat(sources) ? t('individualCards.sourcesUnavailable') : undefined
-                }
-              >
-                {formatStatValue(sources, cardLanguage)}
-              </dd>
+              <dd className="stat-value">{formatStatValue(sources, cardLanguage)}</dd>
+            </div>
+          )}
+          {paceLabel && (
+            <div className="stat-item stat-item--pace">
+              <dt className="stat-label">{cardLanguage === 'ja' ? 'ペース' : 'Pace'}</dt>
+              <dd className="stat-value">{paceLabel}</dd>
             </div>
           )}
         </dl>
