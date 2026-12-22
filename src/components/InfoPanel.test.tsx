@@ -28,6 +28,7 @@ describe('InfoPanel', () => {
 
   it('still credits soggyboy alongside the organization crew', () => {
     const credits = i18n.t('header.footerCredits');
+    expect(credits).toContain('Malinkal');
     expect(credits).toContain('Midnightblue');
     expect(credits).toContain('organization crew');
     expect(credits).toContain('soggyboy');

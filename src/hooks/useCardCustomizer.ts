@@ -7,6 +7,7 @@ import {
   sortMarathonNames,
 } from '../utils/statsQueries';
 import { metricsOrderForConversion } from '../utils/volumeConversion';
+import { getMarathonOrder } from '../utils/helpers';
 import type { AllStats, MetricName, SummaryMetricName } from '../types';
 
 export function useCardCustomizerData(allStats: AllStats, allUsers: string[]) {
@@ -131,7 +132,7 @@ export function useCardCustomizerData(allStats: AllStats, allUsers: string[]) {
 
     const recentMarathons = getLastYearMarathonNames(allStats);
     const excluded = new Set(
-      userMarathons.filter((marathonName) => !recentMarathons.has(marathonName)),
+      getMarathonOrder(allStats).filter((marathonName) => !recentMarathons.has(marathonName)),
     );
     setExcludedMarathons(excluded);
   };

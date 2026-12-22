@@ -118,6 +118,7 @@ type CardCopy = {
   sidebarAllTime: string;
   sidebarPastYear: string;
   sidebarManual: string;
+  sidebarMore: string;
   pagesUnit: (count: number, options?: CardNumberFormatOptions) => string;
   charsUnit: (count: number, options?: CardNumberFormatOptions) => string;
   sourcesUnit: (count: number, options?: CardNumberFormatOptions) => string;
@@ -142,6 +143,7 @@ function buildCardCopy(language: CardLanguage): CardCopy {
     sidebarAllTime: translate('sidebarAllTime'),
     sidebarPastYear: translate('sidebarPastYear'),
     sidebarManual: translate('sidebarManual'),
+    sidebarMore: translate('sidebarMore'),
     pagesUnit: (count, options) =>
       translate('pagesUnit', { count: formatCardCount(count, language, options) }),
     charsUnit: (count, options) =>

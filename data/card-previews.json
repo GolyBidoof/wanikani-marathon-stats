@@ -48,5 +48,10 @@
     "preview": "card-previews/winter2025.webp",
     "accent": "#4f8fc2",
     "extracted": "#847d99"
+  },
+  "winter2026.gif": {
+    "preview": "card-previews/winter2026.webp",
+    "accent": "#3898ec",
+    "extracted": "#234988"
   }
 }
