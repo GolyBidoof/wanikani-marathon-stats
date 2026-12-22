@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../hooks/StoreContext';
 import { useExactUser } from '../hooks/useExactUser';
 import { seasonEmojis } from '../constants';
-import { formatMarathonUiLabel } from '../constants/cardCopy';
+import { cardCopy, formatMarathonUiLabel } from '../constants/cardCopy';
 import { getMarathonAccentColor, getMarathonPreviewUrl } from '../utils/cardPreviews';
 import { getMarathonThreadUrl } from '../utils/marathonThreads';
+import { accentOutlineColor, accentTextColor } from '../theme/colors';
 import {
   expandCombinedMetric,
   getEntryUnifiedVolume,
@@ -243,12 +244,12 @@ function UserMarathonCard({
   const statsId = `${headingId}-stats`;
   const volumeLabel =
     volumeUnit === 'pages'
-      ? t('individualCards.combinedPages')
-      : t('individualCards.combinedCharacters');
+      ? cardCopy[cardLanguage].volumePages
+      : cardCopy[cardLanguage].volumeChars;
   const timeDisplay = formatHumanTime(time, cardLanguage) ?? t('common.notAvailable');
   const hours = getTimeHours(time);
-  const pagesUnit = cardLanguage === 'ja' ? 'ページ/時' : 'p/hr';
-  const charsUnit = cardLanguage === 'ja' ? '文字/時' : 'c/hr';
+  const pagesUnit = t('individualCards.pagesPerHour');
+  const charsUnit = t('individualCards.charactersPerHour');
   const paceLabel = (() => {
     if (hours <= 0 || !showCombined || unifiedVolume == null || unifiedVolume <= 0) return null;
     return volumeUnit === 'pages'
@@ -282,6 +283,8 @@ function UserMarathonCard({
         {
           animationDelay: `${enterDelayMs}ms`,
           '--card-accent': accentColor,
+          '--card-accent-text': accentTextColor(accentColor),
+          '--card-accent-outline': accentOutlineColor(accentColor),
           ...(previewUrl ? { '--card-preview': `url(${JSON.stringify(previewUrl)})` } : null),
         } as CSSProperties
       }
@@ -349,7 +352,7 @@ function UserMarathonCard({
           )}
           {paceLabel && (
             <div className="stat-item stat-item--pace">
-              <dt className="stat-label">{cardLanguage === 'ja' ? 'ペース' : 'Pace'}</dt>
+              <dt className="stat-label">{t('individualCards.pace')}</dt>
               <dd className="stat-value">{paceLabel}</dd>
             </div>
           )}

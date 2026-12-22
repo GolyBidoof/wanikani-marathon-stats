@@ -1120,7 +1120,7 @@ header h1 span {
 
 .results-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 16px;
   margin-top: 20px;
 }
@@ -1135,13 +1135,15 @@ header h1 span {
 
 .card {
   --card-accent: var(--accent-color);
+  --card-accent-text: var(--card-accent);
+  --card-accent-outline: var(--color-black);
   --card-preview: none;
   background-color: var(--surface-panel);
   background-image: var(--card-overlay), var(--card-preview);
   background-size: cover;
   background-position: center;
-  border: 2px solid color-mix(in srgb, var(--card-accent) 55%, var(--surface-panel-border));
-  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
   box-shadow: var(--surface-panel-shadow);
   padding: 0;
   text-align: center;
@@ -1151,10 +1153,22 @@ header h1 span {
   display: flex;
   flex-direction: column;
   isolation: isolate;
+  container-type: inline-size;
   transition:
-    border-color 0.2s ease,
     background-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid color-mix(in srgb, var(--card-accent) 65%, var(--surface-panel-border));
+  border-radius: inherit;
+  outline: 1px solid var(--card-accent-outline);
+  pointer-events: none;
+  z-index: 2;
+  transition: border-color 0.2s ease;
 }
 
 .card-enter {
@@ -1175,15 +1189,21 @@ header h1 span {
 
 .card:hover {
   background-color: color-mix(in srgb, var(--card-bg) 92%, transparent);
-  border-color: color-mix(in srgb, var(--card-accent) 65%, var(--surface-panel-border));
   box-shadow: var(--card-hover-shadow);
 }
 
+.card:hover::after {
+  border-color: color-mix(in srgb, var(--card-accent) 75%, var(--surface-panel-border));
+}
+
 .card:focus-within {
-  border-color: color-mix(in srgb, var(--card-accent) 70%, var(--surface-panel-border));
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--card-accent) 55%, transparent),
     var(--surface-panel-shadow);
+}
+
+.card:focus-within::after {
+  border-color: color-mix(in srgb, var(--card-accent) 80%, var(--surface-panel-border));
 }
 
 .card-header {
@@ -1210,7 +1230,7 @@ header h1 span {
   justify-content: center;
   gap: 0.4rem;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: var(--card-weight-title);
   letter-spacing: 0.02em;
   color: var(--text-primary);
@@ -1241,7 +1261,7 @@ header h1 span {
 
 .card-season-emoji {
   flex-shrink: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -1261,7 +1281,7 @@ header h1 span {
 }
 
 .card-year {
-  color: var(--text-muted);
+  color: var(--text-primary);
   font-weight: var(--card-weight-label);
   font-variant-numeric: tabular-nums;
 }
@@ -1270,7 +1290,7 @@ header h1 span {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-evenly;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
 }
 
@@ -1281,9 +1301,9 @@ header h1 span {
   justify-content: flex-end;
   gap: 0.28rem;
   margin: 0;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 4px;
+  padding: 8px 2px;
   background: none;
   border: none;
 }
@@ -1291,19 +1311,22 @@ header h1 span {
 .stat-item--primary {
   flex: 0 0 100%;
   padding: 10px 4px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
 }
 
 .stat-item--primary .stat-value {
-  font-size: 1.7rem;
+  font-size: 1.55rem;
   font-weight: var(--card-weight-hero);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
 
 .stat-item--pace .stat-value {
-  font-size: 0.95rem;
-  color: var(--card-accent);
+  font-size: 0.84rem;
+  white-space: nowrap;
+  color: var(--card-accent-text);
+  -webkit-text-stroke: 2px var(--card-accent-outline);
+  paint-order: stroke fill;
 }
 
 /* No longer needed with flexbox row distribution. */
@@ -1314,23 +1337,77 @@ header h1 span {
 }
 
 .stat-label {
-  font-size: 0.65rem;
-  color: var(--text-secondary);
+  font-size: 0.6rem;
+  color: var(--text-primary);
   font-weight: var(--card-weight-label);
-  letter-spacing: 0.07em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  white-space: nowrap;
   line-height: 1;
 }
 
 .stat-value {
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: var(--card-weight-value);
   color: var(--text-primary);
   font-family: var(--font-ui), var(--font-ja), sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   line-height: 1;
-  word-break: break-word;
+  white-space: nowrap;
+}
+
+@container (max-width: 260px) {
+  .card-body {
+    padding: 6px 8px 12px;
+  }
+
+  .stats-list {
+    gap: 4px;
+  }
+
+  .stat-item {
+    padding: 8px 1px;
+  }
+
+  .stat-label {
+    font-size: 0.56rem;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-value {
+    font-size: 0.88rem;
+  }
+
+  .stat-item--pace .stat-value {
+    font-size: 0.78rem;
+  }
+}
+
+@container (max-width: 190px) {
+  .card-header {
+    padding: 12px 10px 6px;
+  }
+
+  .card-body {
+    padding: 4px 6px 10px;
+  }
+
+  .marathon-name {
+    font-size: 0.82rem;
+  }
+
+  .marathon-name-link {
+    gap: 0.3rem;
+  }
+
+  .stat-item--primary {
+    padding: 8px 2px 10px;
+  }
+
+  .stat-item--primary .stat-value {
+    font-size: 1.35rem;
+  }
 }
 
 .card-link {
@@ -1341,10 +1418,12 @@ header h1 span {
   margin-top: auto;
   padding: 10px 2px 0;
   border: none;
-  border-top: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
   background: none;
-  color: var(--card-accent);
-  font-size: 0.78rem;
+  color: var(--card-accent-text);
+  -webkit-text-stroke: 2px var(--card-accent-outline);
+  paint-order: stroke fill;
+  font-size: 0.72rem;
   font-weight: var(--card-weight-label);
   line-height: 1;
   text-decoration: none;
@@ -1822,8 +1901,8 @@ footer {
   }
 
   .results-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .search-box input {
@@ -2036,7 +2115,6 @@ footer {
 
   .card:hover {
     background-color: var(--surface-panel);
-    border-color: var(--surface-panel-border);
     box-shadow: var(--surface-panel-shadow);
   }
 

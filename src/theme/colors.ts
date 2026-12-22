@@ -99,8 +99,8 @@ export const CARD_TEXT = {
     secondary: COLORS.textSecondary,
   },
   shadow: {
-    color: withAlpha(COLORS.black, 0.9),
-    blur: 4,
+    color: COLORS.black,
+    blur: 5,
     offsetX: 0,
     offsetY: 1,
   },
@@ -173,14 +173,38 @@ export function accentOutlineColor(accentColor: string): string {
     : CARD_TEXT.outline.dark;
 }
 
+export const ACCENT_TEXT_CONTRAST = 5;
+
+export function contrastRatio(firstColor: string, secondColor: string): number {
+  const lighter = Math.max(relativeLuminance(firstColor), relativeLuminance(secondColor));
+  const darker = Math.min(relativeLuminance(firstColor), relativeLuminance(secondColor));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function mixHexColors(firstColor: string, secondColor: string, amount: number): string {
+  const first = hexToRgb(firstColor);
+  const second = hexToRgb(secondColor);
+  if (!first || !second) return firstColor;
+  const channels = first.map((channel, index) =>
+    Math.round(channel * (1 - amount) + second[index] * amount),
+  );
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+export function accentTextColor(accentColor: string): string {
+  let amount = 0;
+  let color = accentColor;
+  while (contrastRatio(color, COLORS.surface) < ACCENT_TEXT_CONTRAST && amount < 1) {
+    amount = Math.round((amount + 0.01) * 100) / 100;
+    color = mixHexColors(accentColor, COLORS.textPrimary, amount);
+  }
+  return color;
+}
+
 export const CSS_COLOR_TOKENS: Record<string, string> = {
   '--accent-color': DEFAULT_ACCENT_COLOR,
   '--color-accent-pink': ACCENT_PALETTE.pink,
   '--color-accent-blue': ACCENT_PALETTE.blue,
-  '--color-accent-purple': ACCENT_PALETTE.purple,
-  '--color-accent-orange': ACCENT_PALETTE.orange,
-  '--color-accent-green': ACCENT_PALETTE.green,
-  '--color-accent-yellow': ACCENT_PALETTE.yellow,
   '--bg-color': COLORS.bg,
   '--card-bg': COLORS.surface,
   '--surface-raised': COLORS.surfaceRaised,

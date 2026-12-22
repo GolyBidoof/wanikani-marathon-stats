@@ -80,6 +80,8 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
   const volumeActive = isVolumeConversionActive(volumeConversion, isExactMatch);
   const [isExpanded, setIsExpanded] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
   const availableMetrics = useMemo(
@@ -113,17 +115,44 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
     if (!isExpanded) return;
 
     const previousOverflow = document.body.style.overflow;
+    const expandButton = expandButtonRef.current;
     document.body.style.overflow = 'hidden';
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsExpanded(false);
+      if (event.key === 'Escape') {
+        setIsExpanded(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => !element.hasAttribute('hidden'));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      expandButton?.focus();
     };
   }, [isExpanded]);
 
@@ -213,6 +242,7 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
             <span>{t('chart.compareShapes')}</span>
           </label>
           <button
+            ref={expandButtonRef}
             type="button"
             className="chart-expand-btn"
             onClick={() => setIsExpanded(true)}
@@ -247,6 +277,7 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
             }}
           >
             <div
+              ref={dialogRef}
               className="chart-expand-dialog"
               role="dialog"
               aria-modal="true"

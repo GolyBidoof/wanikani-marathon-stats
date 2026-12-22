@@ -4,6 +4,7 @@ import {
   CARD_TEXT,
   COLORS,
   accentOutlineColor,
+  accentTextColor,
   withAlpha,
 } from '../theme/colors';
 import {
@@ -103,7 +104,7 @@ function drawAccentText(
   canvasCtx.shadowBlur = 0;
   canvasCtx.shadowOffsetX = 0;
   canvasCtx.shadowOffsetY = 0;
-  canvasCtx.fillStyle = accentColor;
+  canvasCtx.fillStyle = accentTextColor(accentColor);
   canvasCtx.fillText(text, x, y);
   applyCardShadow(canvasCtx);
 }

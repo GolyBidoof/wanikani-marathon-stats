@@ -139,4 +139,37 @@ describe('StatsChart', () => {
     expect(screen.getByRole('toolbar', { name: 'チャートの指標' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '読書時間' })).toBeInTheDocument();
   });
+
+  it('traps focus in the expanded dialog and returns it on close', () => {
+    useAppStore.setState({
+      currentQuery: 'Alice',
+      searchDraft: 'Alice',
+    });
+
+    render(
+      <StoreProvider allUsers={['Alice']}>
+        <StatsChart allStats={sampleStats} allUsers={['Alice']} />
+      </StoreProvider>,
+    );
+
+    const expandButton = screen.getByRole('button', { name: 'Expand' });
+    expandButton.focus();
+    fireEvent.click(expandButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Marathon history' });
+    const closeButton = screen.getByRole('button', { name: 'Close' });
+    expect(closeButton).toHaveFocus();
+
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(focusable[focusable.length - 1]).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(expandButton).toHaveFocus();
+  });
 });
