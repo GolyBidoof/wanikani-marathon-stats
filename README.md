@@ -6,7 +6,7 @@ The tradition was started by **taiyousea**, and these days the events are organi
 
 ## Visit us and join the next one here!
 
-- [Autumn 2026 Readathon Thread](https://community.wanikani.com/t/2026-autumn-equinox-24-hour-readathon-%E7%A7%8B%E5%88%86/75644)
+- [Winter 2026 Readathon Thread](https://community.wanikani.com/t/2026-winter-solstice-24-hour-readathon-%E5%86%AC%E8%87%B3/76866)
 - [WaniKani Community Forums](https://community.wanikani.com/)
 
 ## Running it locally
