@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildMultiChartSeries,
   computeCommunityTotals,
+  computeCommunityTotalsForMarathons,
   computeUserTotals,
   findLatestUserBadge,
   findUserEntry,
@@ -44,6 +45,27 @@ describe('computeCommunityTotals', () => {
     expect(totals.chars).toBe(1500);
     expect(totals.sources).toBe(3);
     expect(totals.time).toBeCloseTo(3);
+  });
+});
+
+describe('computeCommunityTotalsForMarathons', () => {
+  it('sums selected marathons and counts unique readers only once', () => {
+    const totals = computeCommunityTotalsForMarathons(sampleStats, ['Summer 2025', 'Winter 2025']);
+
+    expect(totals.count).toBe(2);
+    expect(totals.pages).toBe(35);
+    expect(totals.chars).toBe(3500);
+    expect(totals.sources).toBe(6);
+    expect(totals.time).toBeCloseTo(6.5);
+    expect(totals.history).toEqual(['Summer 2025', 'Winter 2025']);
+  });
+
+  it('limits totals and history to the selected subset', () => {
+    const totals = computeCommunityTotalsForMarathons(sampleStats, ['Winter 2025']);
+
+    expect(totals.count).toBe(2);
+    expect(totals.pages).toBe(15);
+    expect(totals.history).toEqual(['Winter 2025']);
   });
 });
 
@@ -99,6 +121,23 @@ describe('buildMultiChartSeries', () => {
     expect(series.labels).toEqual(['2025年夏至', '2025年冬至']);
     expect(series.datasets[0]?.label).toBe('ページ数');
     expect(series.language).toBe('ja');
+  });
+
+  it('restricts the community chart to the selected all-time marathons', () => {
+    const series = buildMultiChartSeries(sampleStats, ['pages'], {
+      username: '',
+      filterTotals: false,
+      excludedMarathons: new Set(),
+      includedCommunityMarathons: new Set(['Winter 2025']),
+      accentColor: '#ff00aa',
+      normalized: false,
+      language: 'en',
+      timeDisplay: 'calendar',
+    });
+
+    expect(series.labels).toEqual(['Winter 2025']);
+    expect(series.datasets[0]?.rawValues).toEqual([15]);
+    expect(series.timeDisplay).toBe('calendar');
   });
 });
 

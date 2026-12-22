@@ -103,6 +103,36 @@ describe('chartConfig', () => {
     expect(chart.update).toHaveBeenCalledWith('none');
   });
 
+  it('formats time tooltips with the selected calendar display', () => {
+    const series: MultiChartSeriesData = {
+      labels: ['Spring 2025'],
+      normalized: true,
+      language: 'en',
+      timeDisplay: 'calendar',
+      datasets: [
+        {
+          metric: 'time',
+          label: 'Time',
+          rawValues: [73 + 1 / 60],
+          values: [100],
+          color: '#A78BFA',
+          axisId: 'axis-normalized',
+          axisFamily: 'normalized',
+        },
+      ],
+    };
+
+    const config = buildLineChartConfig(series, true);
+    const label = config.options?.plugins?.tooltip?.callbacks?.label as (context: {
+      datasetIndex: number;
+      dataIndex: number;
+      parsed: { y: number };
+    }) => string;
+    expect(label({ datasetIndex: 0, dataIndex: 0, parsed: { y: 100 } })).toBe(
+      'Time: 100% (3d 1h 1m)',
+    );
+  });
+
   it('gives volume its own axis separate from pages and characters', () => {
     const series: MultiChartSeriesData = {
       labels: ['Spring 2025'],

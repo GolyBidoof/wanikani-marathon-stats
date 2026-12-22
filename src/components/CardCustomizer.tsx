@@ -245,6 +245,8 @@ function CardFormatSettings({ showNickname }: { showNickname: boolean }) {
     setCardRoundNumbers,
     cardShowEmoji,
     setCardShowEmoji,
+    cardTimeDisplay,
+    setCardTimeDisplay,
     cardNicknameCase,
     setCardNicknameCase,
   } = useStore();
@@ -282,6 +284,16 @@ function CardFormatSettings({ showNickname }: { showNickname: boolean }) {
           onChange={setCardJaNumberStyle}
         />
       )}
+
+      <ToggleGroup
+        label={t('customizer.timeDisplay')}
+        value={cardTimeDisplay}
+        options={[
+          { value: 'hours', label: t('customizer.timeDisplayHours') },
+          { value: 'calendar', label: t('customizer.timeDisplayCalendar') },
+        ]}
+        onChange={setCardTimeDisplay}
+      />
 
       {showNickname && <NicknameToggle value={cardNicknameCase} onChange={setCardNicknameCase} />}
 

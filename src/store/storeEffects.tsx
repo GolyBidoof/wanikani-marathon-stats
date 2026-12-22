@@ -31,12 +31,15 @@ export default function StoreEffects({ allUsers }: { allUsers: string[] }) {
   const summaryMetricsOrder = useAppStore((state) => state.summaryMetricsOrder);
   const showHistory = useAppStore((state) => state.showHistory);
   const filterTotals = useAppStore((state) => state.filterTotals);
+  const communityView = useAppStore((state) => state.communityView);
+  const communityExcludedMarathons = useAppStore((state) => state.communityExcludedMarathons);
   const appLanguage = useAppStore((state) => state.appLanguage);
   const cardLanguage = useAppStore((state) => state.cardLanguage);
   const cardNicknameCase = useAppStore((state) => state.cardNicknameCase);
   const cardJaNumberStyle = useAppStore((state) => state.cardJaNumberStyle);
   const cardRoundNumbers = useAppStore((state) => state.cardRoundNumbers);
   const cardShowEmoji = useAppStore((state) => state.cardShowEmoji);
+  const cardTimeDisplay = useAppStore((state) => state.cardTimeDisplay);
   const volumeConversion = useAppStore((state) => state.volumeConversion);
   const excludedMarathons = useAppStore((state) => state.excludedMarathons);
   const userMarathonsOrder = useAppStore((state) => state.userMarathonsOrder);
@@ -103,12 +106,15 @@ export default function StoreEffects({ allUsers }: { allUsers: string[] }) {
       summaryMetricsOrder,
       showHistory,
       filterTotals,
+      communityView,
+      communityExcludedMarathons: [...communityExcludedMarathons],
       appLanguage,
       cardLanguage,
       cardNicknameCase,
       cardJaNumberStyle,
       cardRoundNumbers,
       cardShowEmoji,
+      cardTimeDisplay,
       volumeConversion,
     });
   }, [
@@ -121,12 +127,15 @@ export default function StoreEffects({ allUsers }: { allUsers: string[] }) {
     summaryMetricsOrder,
     showHistory,
     filterTotals,
+    communityView,
+    communityExcludedMarathons,
     appLanguage,
     cardLanguage,
     cardNicknameCase,
     cardJaNumberStyle,
     cardRoundNumbers,
     cardShowEmoji,
+    cardTimeDisplay,
     volumeConversion,
   ]);
 

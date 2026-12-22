@@ -54,6 +54,18 @@ const ja: TranslationSchema = {
       yellow: 'イエロー',
     },
   },
+  communityScope: {
+    sectionLabel: 'コミュニティ集計',
+    viewLabel: 'コミュニティ表示',
+    singleMarathon: '単一マラソン',
+    allTime: '全期間',
+    filterLabel: '全期間に含めるマラソン',
+    filterHint: '選択したマラソンの合計を表示し、参加者は重複なく1人として数えます。',
+    seasonSprings: '春分',
+    seasonSummers: '夏至',
+    seasonAutumns: '秋分',
+    seasonWinters: '冬至',
+  },
   customizer: {
     sectionLabel: 'アチーブメントカードのカスタマイズ',
     collapsedAriaLabel: 'アチーブメントカードのカスタマイズを開く。現在の設定：{{settings}}',
@@ -83,6 +95,9 @@ const ja: TranslationSchema = {
     emojiBadge: '絵文字バッジ',
     shown: '表示',
     hidden: '非表示',
+    timeDisplay: '時間の表示形式',
+    timeDisplayHours: '合計時間',
+    timeDisplayCalendar: '日・月・年',
     combinePagesAndCharacters: 'ページと文字を合算',
     mergeCombinedTotal: '合計値を1つに統合する',
     conversionHint:
@@ -212,6 +227,7 @@ const ja: TranslationSchema = {
   },
   a11y: {
     achievementCardDescription: '{{subject}}のリーダソン統計アチーブメントカード。{{stats}}',
+    communityAllTimeSubject: '全期間のコミュニティ',
     communitySubject: '{{name}}コミュニティ',
     userSubject: '{{name}}さん',
     marathons: '参加回数',

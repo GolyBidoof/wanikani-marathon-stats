@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { cardCopy, formatCardNumber, formatMarathonUiLabel, formatSeasonLabel } from './cardCopy';
+import {
+  cardCopy,
+  formatCardNumber,
+  formatHoursForCard,
+  formatMarathonUiLabel,
+  formatSeasonLabel,
+} from './cardCopy';
 
 describe('formatCardNumber', () => {
   it('formats exact English numbers', () => {
@@ -29,6 +35,25 @@ describe('formatSeasonLabel', () => {
 
   it('formats Japanese season labels', () => {
     expect(formatSeasonLabel('Summer', '2026', 'ja')).toBe('26年夏至');
+  });
+});
+
+describe('formatHoursForCard', () => {
+  it('keeps total hours by default', () => {
+    expect(formatHoursForCard(73 + 1 / 60, 'en')).toBe('73h 1m');
+    expect(formatHoursForCard(73 + 1 / 60, 'ja')).toBe('73時間1分');
+    expect(formatHoursForCard(2.5, 'ja', 'numbers')).toBe('2:30');
+  });
+
+  it('expands into days, months, and years when requested', () => {
+    expect(formatHoursForCard(73 + 1 / 60, 'en', 'words', 'calendar')).toBe('3d 1h 1m');
+    expect(formatHoursForCard(73 + 1 / 60, 'ja', 'words', 'calendar')).toBe('3日1時間1分');
+    expect(formatHoursForCard(900, 'en', 'words', 'calendar')).toBe('1mo 7d 12h');
+    expect(formatHoursForCard(900, 'ja', 'numbers', 'calendar')).toBe('1か月7日12時間');
+    expect(formatHoursForCard(9000, 'en', 'words', 'calendar')).toBe('1y 10d');
+    expect(formatHoursForCard(9000, 'ja', 'words', 'calendar')).toBe('1年10日');
+    expect(formatHoursForCard(0, 'en', 'words', 'calendar')).toBe('0m');
+    expect(formatHoursForCard(0, 'ja', 'words', 'calendar')).toBe('0分');
   });
 });
 

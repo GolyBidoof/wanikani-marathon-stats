@@ -50,6 +50,18 @@ const en = {
       yellow: 'Yellow',
     },
   },
+  communityScope: {
+    sectionLabel: 'Community totals',
+    viewLabel: 'Community view',
+    singleMarathon: 'Single marathon',
+    allTime: 'All time',
+    filterLabel: 'Marathons included in All time',
+    filterHint: 'Totals combine the selected marathons and count each reader once.',
+    seasonSprings: 'Springs',
+    seasonSummers: 'Summers',
+    seasonAutumns: 'Autumns',
+    seasonWinters: 'Winters',
+  },
   customizer: {
     sectionLabel: 'Achievement card customization',
     collapsedAriaLabel: 'Customize achievement card. Current settings: {{settings}}',
@@ -79,6 +91,9 @@ const en = {
     emojiBadge: 'Reader emoji',
     shown: 'Shown',
     hidden: 'Hidden',
+    timeDisplay: 'Time display',
+    timeDisplayHours: 'Total hours',
+    timeDisplayCalendar: 'Days / months / years',
     combinePagesAndCharacters: 'Combine pages & characters',
     mergeCombinedTotal: 'Merge into one combined total',
     conversionHint:
@@ -207,6 +222,7 @@ const en = {
   },
   a11y: {
     achievementCardDescription: 'Achievement card for {{subject}} readathon statistics. {{stats}}',
+    communityAllTimeSubject: 'the all-time community',
     communitySubject: '{{name}} community',
     userSubject: "{{name}}'s",
     marathons: 'marathons',

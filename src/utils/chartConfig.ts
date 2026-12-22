@@ -1,6 +1,6 @@
 import type { ChartConfiguration, ChartDataset, ChartOptions, TooltipItem } from 'chart.js/auto';
-import { formatHours } from './helpers';
-import type { ChartMetric } from '../types';
+import { formatHoursForCard } from '../constants/cardCopy';
+import type { CardTimeDisplay, ChartMetric } from '../types';
 import i18n from '../i18n';
 import { formatNumber } from './numberFormat';
 import {
@@ -33,6 +33,7 @@ export interface MultiChartSeriesData {
   datasets: ChartDatasetSeries[];
   normalized: boolean;
   language?: string;
+  timeDisplay?: CardTimeDisplay;
 }
 
 export function getChartMetricLabel(metric: ChartMetric, language?: string): string {
@@ -103,6 +104,15 @@ function formatAxisTick(
   return formatNumber(numericValue, language);
 }
 
+function formatChartTime(
+  time: number,
+  language?: string,
+  timeDisplay: CardTimeDisplay = 'hours',
+): string {
+  const cardLanguage = language?.toLowerCase().startsWith('ja') ? 'ja' : 'en';
+  return formatHoursForCard(time, cardLanguage, 'words', timeDisplay);
+}
+
 function formatTooltipLabel(
   metricLabel: string,
   metric: ChartMetric,
@@ -110,17 +120,18 @@ function formatTooltipLabel(
   normalized: boolean,
   rawValue: number | undefined,
   language?: string,
+  timeDisplay: CardTimeDisplay = 'hours',
 ): string {
   if (normalized) {
     const rawSuffix =
       rawValue == null
         ? ''
         : metric === 'time'
-          ? ` (${formatHours(rawValue)})`
+          ? ` (${formatChartTime(rawValue, language, timeDisplay)})`
           : ` (${formatNumber(rawValue, language)})`;
     return `${metricLabel}: ${Math.round(value)}%${rawSuffix}`;
   }
-  if (metric === 'time') return `${metricLabel}: ${formatHours(value)}`;
+  if (metric === 'time') return `${metricLabel}: ${formatChartTime(value, language, timeDisplay)}`;
   return `${metricLabel}: ${formatNumber(value, language)}`;
 }
 
@@ -290,6 +301,7 @@ export function buildLineChartConfig(
                 series.normalized,
                 datasetSeries.rawValues[pointIndex],
                 language,
+                series.timeDisplay,
               );
             },
           },

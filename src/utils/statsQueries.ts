@@ -13,6 +13,7 @@ import {
 import type {
   AllStats,
   CardLanguage,
+  CardTimeDisplay,
   ChartMetric,
   MetricName,
   ParticipantEntry,
@@ -101,6 +102,13 @@ export interface SummaryTotals {
   history: string[];
 }
 
+export function getCommunityMarathonNames(
+  allStats: AllStats,
+  excludedMarathons: Set<string>,
+): string[] {
+  return getMarathonOrder(allStats).filter((name) => !excludedMarathons.has(name));
+}
+
 export function computeCommunityTotals(allStats: AllStats, marathonName: string): SummaryTotals {
   const participants = allStats[marathonName] || [];
   let time = 0;
@@ -122,6 +130,41 @@ export function computeCommunityTotals(allStats: AllStats, marathonName: string)
     sources,
     count: participants.length,
     history: marathonName ? [marathonName] : [],
+  };
+}
+
+/** Community totals across several marathons, counting each reader once. */
+export function computeCommunityTotalsForMarathons(
+  allStats: AllStats,
+  marathonNames: Iterable<string>,
+): SummaryTotals {
+  const included = new Set(marathonNames);
+  const participants = new Set<string>();
+  const history: string[] = [];
+  let time = 0;
+  let pages = 0;
+  let chars = 0;
+  let sources = 0;
+
+  for (const marathonName of getMarathonOrder(allStats)) {
+    if (!included.has(marathonName)) continue;
+    history.push(marathonName);
+    for (const entry of allStats[marathonName] || []) {
+      if (entry.user.trim()) participants.add(normalizeUsername(entry.user));
+      time += getMetricValue(entry, 'time');
+      pages += getMetricValue(entry, 'pages');
+      chars += getMetricValue(entry, 'chars');
+      sources += getMetricValue(entry, 'sources');
+    }
+  }
+
+  return {
+    time,
+    pages,
+    chars,
+    sources,
+    count: participants.size,
+    history,
   };
 }
 
@@ -237,11 +280,14 @@ export function buildMultiChartSeries(
     username: string;
     filterTotals: boolean;
     excludedMarathons: Set<string>;
+    /** Restricts the community chart to the selected all-time scope. */
+    includedCommunityMarathons?: Set<string>;
     volumeConversion?: VolumeConversionConfig;
     volumeDisplayAs?: 'pages' | 'chars';
     accentColor: string;
     normalized: boolean;
     language?: string;
+    timeDisplay?: CardTimeDisplay;
   },
 ): MultiChartSeriesData {
   const labels: string[] = [];
@@ -250,6 +296,12 @@ export function buildMultiChartSeries(
 
   for (const marathonName of getMarathonOrder(allStats)) {
     if (!options.username) {
+      if (
+        options.includedCommunityMarathons &&
+        !options.includedCommunityMarathons.has(marathonName)
+      ) {
+        continue;
+      }
       const entries = allStats[marathonName] || [];
       if (entries.length === 0) continue;
 
@@ -306,6 +358,7 @@ export function buildMultiChartSeries(
     datasets,
     normalized: options.normalized,
     language: options.language,
+    timeDisplay: options.timeDisplay,
   };
 }
 

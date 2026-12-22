@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../hooks/StoreContext';
 import { useExactUser } from '../hooks/useExactUser';
 import { seasonEmojis } from '../constants';
-import { cardCopy, formatMarathonUiLabel } from '../constants/cardCopy';
+import { cardCopy, formatHoursForCard, formatMarathonUiLabel } from '../constants/cardCopy';
 import { getMarathonAccentColor, getMarathonPreviewUrl } from '../utils/cardPreviews';
 import { getMarathonThreadUrl } from '../utils/marathonThreads';
 import { accentOutlineColor, accentTextColor } from '../theme/colors';
@@ -20,6 +20,7 @@ import {
 import KeyedFadeSection from './KeyedFadeSection';
 import type {
   CardLanguage,
+  CardTimeDisplay,
   DataProps,
   JaCardNumberStyle,
   SummaryMetricName,
@@ -39,6 +40,7 @@ export default function IndividualCards({ allStats, allUsers }: DataProps) {
     enabledSummaryMetrics,
     cardLanguage,
     cardJaNumberStyle,
+    cardTimeDisplay,
   } = useStore();
   const { searchQuery, isPartialSearch } = useExactUser(allUsers);
 
@@ -73,6 +75,7 @@ export default function IndividualCards({ allStats, allUsers }: DataProps) {
           enabledSummaryMetrics={enabledSummaryMetrics}
           cardLanguage={cardLanguage}
           cardJaNumberStyle={cardJaNumberStyle}
+          cardTimeDisplay={cardTimeDisplay}
           liveIsPartialSearch={isPartialSearch}
         />
       )}
@@ -89,6 +92,7 @@ function DisplayedResults({
   enabledSummaryMetrics,
   cardLanguage,
   cardJaNumberStyle,
+  cardTimeDisplay,
   liveIsPartialSearch,
 }: DataProps & {
   displayKey: string;
@@ -97,6 +101,7 @@ function DisplayedResults({
   enabledSummaryMetrics: Set<SummaryMetricName>;
   cardLanguage: CardLanguage;
   cardJaNumberStyle: JaCardNumberStyle;
+  cardTimeDisplay: CardTimeDisplay;
   liveIsPartialSearch: boolean;
 }) {
   const { t } = useTranslation();
@@ -141,6 +146,7 @@ function DisplayedResults({
             volumeUnit={volumeConversion.displayAs}
             cardLanguage={cardLanguage}
             cardJaNumberStyle={cardJaNumberStyle}
+            cardTimeDisplay={cardTimeDisplay}
             enterDelayMs={index * 60}
           />
         ))}
@@ -160,11 +166,18 @@ function formatCombinedDisplay(value: number, unit: VolumeDisplayUnit, language:
   return String(Math.round(value * 10) / 10);
 }
 
-function formatHumanTime(time: string | undefined, language: CardLanguage): string | null {
+function formatHumanTime(
+  time: string | undefined,
+  language: CardLanguage,
+  timeDisplay: CardTimeDisplay = 'hours',
+): string | null {
   if (!time?.trim()) return null;
   const parts = time.trim().split(':').map(Number);
   if (parts.some((n) => !Number.isFinite(n))) return time;
   const [hours = 0, minutes = 0, seconds = 0] = parts;
+  if (timeDisplay === 'calendar') {
+    return formatHoursForCard(hours + minutes / 60 + seconds / 3600, language, 'words', 'calendar');
+  }
   if (language === 'ja') {
     const out: string[] = [];
     if (hours > 0) out.push(`${hours}時間`);
@@ -214,6 +227,7 @@ function UserMarathonCard({
   volumeUnit,
   cardLanguage,
   cardJaNumberStyle,
+  cardTimeDisplay,
   enterDelayMs,
 }: {
   marathonName: string;
@@ -233,6 +247,7 @@ function UserMarathonCard({
   volumeUnit: VolumeDisplayUnit;
   cardLanguage: CardLanguage;
   cardJaNumberStyle: JaCardNumberStyle;
+  cardTimeDisplay: CardTimeDisplay;
   enterDelayMs: number;
 }) {
   const { t } = useTranslation();
@@ -246,7 +261,8 @@ function UserMarathonCard({
     volumeUnit === 'pages'
       ? cardCopy[cardLanguage].volumePages
       : cardCopy[cardLanguage].volumeChars;
-  const timeDisplay = formatHumanTime(time, cardLanguage) ?? t('common.notAvailable');
+  const timeDisplay =
+    formatHumanTime(time, cardLanguage, cardTimeDisplay) ?? t('common.notAvailable');
   const hours = getTimeHours(time);
   const pagesUnit = t('individualCards.pagesPerHour');
   const charsUnit = t('individualCards.charactersPerHour');

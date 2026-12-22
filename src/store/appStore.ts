@@ -3,6 +3,8 @@ import type { SetStateAction } from 'react';
 import type {
   AppLanguage,
   CardLanguage,
+  CardTimeDisplay,
+  CommunityView,
   JaCardNumberStyle,
   MetricName,
   NicknameCase,
@@ -50,12 +52,15 @@ function createInitialAppearance() {
     ) as SummaryMetricName[],
     showHistory: prefs.showHistory,
     filterTotals: prefs.filterTotals,
+    communityView: prefs.communityView as CommunityView,
+    communityExcludedMarathons: new Set(prefs.communityExcludedMarathons),
     appLanguage: prefs.appLanguage as AppLanguage,
     cardLanguage: prefs.cardLanguage as CardLanguage,
     cardNicknameCase: prefs.cardNicknameCase as NicknameCase,
     cardJaNumberStyle: prefs.cardJaNumberStyle as JaCardNumberStyle,
     cardRoundNumbers: prefs.cardRoundNumbers,
     cardShowEmoji: prefs.cardShowEmoji,
+    cardTimeDisplay: prefs.cardTimeDisplay as CardTimeDisplay,
     volumeConversion: prefs.volumeConversion,
   };
 }
@@ -139,6 +144,26 @@ export const useAppStore = create<StoreContextType>((set, get) => ({
       return { excludedMarathons: next };
     }),
 
+  communityView: initial.communityView,
+  setCommunityView: (view) => set({ communityView: view }),
+
+  communityExcludedMarathons: initial.communityExcludedMarathons,
+  setCommunityExcludedMarathons: (marathons) =>
+    set((state) => ({
+      communityExcludedMarathons: applySet(
+        marathons,
+        state.communityExcludedMarathons,
+      ) as Set<string>,
+    })),
+
+  toggleCommunityMarathon: (name) =>
+    set((state) => {
+      const next = new Set(state.communityExcludedMarathons);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return { communityExcludedMarathons: next };
+    }),
+
   userMetricsOrder: initial.userMetricsOrder,
   setUserMetricsOrder: (order) => set({ userMetricsOrder: order }),
 
@@ -172,6 +197,9 @@ export const useAppStore = create<StoreContextType>((set, get) => ({
 
   cardShowEmoji: initial.cardShowEmoji,
   setCardShowEmoji: (show) => set({ cardShowEmoji: show }),
+
+  cardTimeDisplay: initial.cardTimeDisplay,
+  setCardTimeDisplay: (display) => set({ cardTimeDisplay: display }),
 
   volumeConversion: initial.volumeConversion,
   setVolumeConversionEnabled: (enabled) =>
@@ -221,6 +249,7 @@ export const useAppStore = create<StoreContextType>((set, get) => ({
       cardJaNumberStyle: defaults.cardJaNumberStyle,
       cardRoundNumbers: defaults.cardRoundNumbers,
       cardShowEmoji: defaults.cardShowEmoji,
+      cardTimeDisplay: defaults.cardTimeDisplay,
       volumeConversion: { ...defaults.volumeConversion },
       excludedMarathons: new Set(),
     });

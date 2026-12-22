@@ -6,7 +6,7 @@ import { useExactUser } from '../hooks/useExactUser';
 import { useChartMetricSelection } from '../hooks/useChartMetricSelection';
 import { useChartMetricToggleKeyboard } from '../hooks/useChartMetricToggleKeyboard';
 import { useHistoryChart } from '../hooks/useHistoryChart';
-import { buildMultiChartSeries } from '../utils/statsQueries';
+import { buildMultiChartSeries, getCommunityMarathonNames } from '../utils/statsQueries';
 import { buildMultiChartDescription } from '../utils/a11yDescriptions';
 import { chartMetricColor, getChartMetricLabel } from '../utils/chartConfig';
 import { isVolumeConversionActive } from '../utils/volumeConversion';
@@ -75,7 +75,15 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
     t,
     i18n: { language },
   } = useTranslation();
-  const { currentAccentColor, excludedMarathons, filterTotals, volumeConversion } = useStore();
+  const {
+    currentAccentColor,
+    excludedMarathons,
+    filterTotals,
+    volumeConversion,
+    communityView,
+    communityExcludedMarathons,
+    cardTimeDisplay,
+  } = useStore();
   const { exactUsername, isExactMatch, isPartialSearch } = useExactUser(allUsers);
   const volumeActive = isVolumeConversionActive(volumeConversion, isExactMatch);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -156,17 +164,24 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
     };
   }, [isExpanded]);
 
+  const includedCommunityMarathons = useMemo(() => {
+    if (exactUsername || communityView !== 'allTime') return undefined;
+    return new Set(getCommunityMarathonNames(allStats, communityExcludedMarathons));
+  }, [allStats, communityExcludedMarathons, communityView, exactUsername]);
+
   const chartSeries = useMemo(
     () =>
       buildMultiChartSeries(allStats, orderedSelectedMetrics, {
         username: exactUsername,
         filterTotals,
         excludedMarathons,
+        includedCommunityMarathons,
         volumeConversion: volumeActive ? volumeConversion : undefined,
         volumeDisplayAs: volumeConversion.displayAs,
         accentColor: currentAccentColor,
         normalized: normalizeShapes,
         language,
+        timeDisplay: cardTimeDisplay,
       }),
     [
       allStats,
@@ -174,16 +189,21 @@ export default function StatsChart({ allStats, allUsers }: DataProps) {
       exactUsername,
       filterTotals,
       excludedMarathons,
+      includedCommunityMarathons,
       volumeActive,
       volumeConversion,
       currentAccentColor,
       normalizeShapes,
       language,
+      cardTimeDisplay,
     ],
   );
 
   const hasChartData = chartSeries.labels.length > 0 && chartSeries.datasets.length > 0;
-  const chartScope = `${exactUsername || 'community'}:${orderedSelectedMetrics.join(',')}:${normalizeShapes ? 'norm' : 'abs'}:${language}`;
+  const communityScope = includedCommunityMarathons
+    ? [...includedCommunityMarathons].join('|')
+    : 'single';
+  const chartScope = `${exactUsername || 'community'}:${communityScope}:${orderedSelectedMetrics.join(',')}:${normalizeShapes ? 'norm' : 'abs'}:${language}:${cardTimeDisplay}`;
   const handleMetricKeyDown = useChartMetricToggleKeyboard(availableMetrics, toggleMetric);
 
   if (!hasChartData) return null;

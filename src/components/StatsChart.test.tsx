@@ -24,6 +24,9 @@ describe('StatsChart', () => {
     useAppStore.setState({
       currentQuery: '',
       searchDraft: '',
+      communityView: 'marathon',
+      communityExcludedMarathons: new Set(),
+      cardTimeDisplay: 'hours',
       volumeConversion: {
         enabled: false,
         displayAs: 'chars',

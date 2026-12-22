@@ -1,4 +1,4 @@
-import type { CardLanguage, JaCardNumberStyle, NicknameCase } from '../types';
+import type { CardLanguage, CardTimeDisplay, JaCardNumberStyle, NicknameCase } from '../types';
 import i18n from '../i18n';
 
 // Matches the official readathon naming: equinoxes + solstices.
@@ -163,11 +163,51 @@ export const cardCopy: Record<CardLanguage, CardCopy> = {
   },
 };
 
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MINUTES_PER_MONTH = 30 * MINUTES_PER_DAY;
+const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
+
+function formatCalendarUnits(time: number, language: CardLanguage): string {
+  let remaining = Math.max(0, Math.round(time * MINUTES_PER_HOUR));
+  const years = Math.floor(remaining / MINUTES_PER_YEAR);
+  remaining -= years * MINUTES_PER_YEAR;
+  const months = Math.floor(remaining / MINUTES_PER_MONTH);
+  remaining -= months * MINUTES_PER_MONTH;
+  const days = Math.floor(remaining / MINUTES_PER_DAY);
+  remaining -= days * MINUTES_PER_DAY;
+  const hours = Math.floor(remaining / MINUTES_PER_HOUR);
+  const minutes = remaining - hours * MINUTES_PER_HOUR;
+
+  if (language === 'ja') {
+    const parts: string[] = [];
+    if (years > 0) parts.push(`${years}年`);
+    if (months > 0) parts.push(`${months}か月`);
+    if (days > 0) parts.push(`${days}日`);
+    if (hours > 0) parts.push(`${hours}時間`);
+    if (minutes > 0 || parts.length === 0) parts.push(`${minutes}分`);
+    return parts.join('');
+  }
+
+  const parts: string[] = [];
+  if (years > 0) parts.push(`${years}y`);
+  if (months > 0) parts.push(`${months}mo`);
+  if (days > 0) parts.push(`${days}d`);
+  if (hours > 0) parts.push(`${hours}h`);
+  if (minutes > 0 || parts.length === 0) parts.push(`${minutes}m`);
+  return parts.join(' ');
+}
+
 export function formatHoursForCard(
   time: number,
   language: CardLanguage,
   jaNumberStyle: JaCardNumberStyle = 'words',
+  timeDisplay: CardTimeDisplay = 'hours',
 ): string {
+  if (timeDisplay === 'calendar') {
+    return formatCalendarUnits(time, language);
+  }
+
   const totalMinutes = Math.round(time * 60);
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;

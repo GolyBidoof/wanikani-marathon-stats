@@ -30,6 +30,26 @@ describe('loadPreferences', () => {
     expect(prefs.cardLanguage).toBe('ja');
     expect(prefs.appLanguage).toBe(getDefaultPreferences().appLanguage);
   });
+
+  it('persists the community all-time view and excluded marathons', () => {
+    localStorage.setItem(
+      'wk-marathon-prefs-v1',
+      JSON.stringify({
+        communityView: 'allTime',
+        communityExcludedMarathons: ['Summer 2024', 'Fall 2024'],
+        cardTimeDisplay: 'calendar',
+      }),
+    );
+    const prefs = loadPreferences();
+    expect(prefs.communityView).toBe('allTime');
+    expect(prefs.communityExcludedMarathons).toEqual(['Summer 2024', 'Fall 2024']);
+    expect(prefs.cardTimeDisplay).toBe('calendar');
+  });
+
+  it('falls back to total-hours display for invalid time display values', () => {
+    localStorage.setItem('wk-marathon-prefs-v1', JSON.stringify({ cardTimeDisplay: 'weeks' }));
+    expect(loadPreferences().cardTimeDisplay).toBe('hours');
+  });
 });
 
 describe('per-user marathon prefs', () => {

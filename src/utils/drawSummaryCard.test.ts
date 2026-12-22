@@ -9,12 +9,12 @@ type RecordedOp =
   | { op: 'fill'; fillStyle: string }
   | { op: 'stroke'; strokeStyle: string; lineWidth: number }
   | { op: 'strokeRect'; strokeStyle: string; lineWidth: number }
-  | { op: 'fillText'; text: string; x: number; y: number; textAlign: string }
+  | { op: 'fillText'; text: string; x: number; y: number; textAlign: string; font: string }
   | { op: 'drawImage'; args: unknown[]; shadowBlur: number; shadowOffsetY: number };
 
 const MEASURED_TITLE_WIDTH = 20;
 
-function createMockCanvas() {
+function createMockCanvas(measureText?: (text: string) => { width: number }) {
   const ops: RecordedOp[] = [];
 
   const context = {
@@ -41,15 +41,17 @@ function createMockCanvas() {
     lineTo: vi.fn(),
     quadraticCurveTo: vi.fn(),
     createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
-    measureText: vi.fn(() => ({ width: MEASURED_TITLE_WIDTH })),
+    measureText: vi.fn((text: string) =>
+      measureText ? measureText(text) : { width: MEASURED_TITLE_WIDTH },
+    ),
     fill(this: { fillStyle: string }) {
       ops.push({ op: 'fill', fillStyle: this.fillStyle });
     },
     stroke(this: { strokeStyle: string; lineWidth: number }) {
       ops.push({ op: 'stroke', strokeStyle: this.strokeStyle, lineWidth: this.lineWidth });
     },
-    fillText(this: { textAlign: string }, text: string, x: number, y: number) {
-      ops.push({ op: 'fillText', text, x, y, textAlign: this.textAlign });
+    fillText(this: { textAlign: string; font: string }, text: string, x: number, y: number) {
+      ops.push({ op: 'fillText', text, x, y, textAlign: this.textAlign, font: this.font });
     },
     strokeText: vi.fn(),
     drawImage(this: { shadowBlur: number; shadowOffsetY: number }, ...args: unknown[]) {
@@ -107,6 +109,7 @@ function buildContext(overrides: Partial<SummaryDrawContext> = {}): SummaryDrawC
     badgeImagePaths: ['badges/emoji/1f9ab.png'],
     badgeLabel: 'beaver',
     currentQuery: 'GolyBidoof',
+    isCommunityAllTime: false,
     accentColor: '#ff00aa',
     sortMode: 'chrono',
     showHistory: true,
@@ -124,6 +127,7 @@ function buildContext(overrides: Partial<SummaryDrawContext> = {}): SummaryDrawC
     cardJaNumberStyle: 'numbers',
     cardRoundNumbers: false,
     cardShowEmoji: true,
+    cardTimeDisplay: 'hours',
     volumeConversion: { enabled: false, displayAs: 'chars', charsPerPage: 400 },
     ...overrides,
   };
@@ -341,5 +345,202 @@ describe('drawSummaryCard frame', () => {
 
     const frames = ops.filter((op) => op.op === 'strokeRect');
     expect(frames[0]).toMatchObject({ strokeStyle: CARD_TEXT.outline.dark });
+  });
+});
+
+describe('drawSummaryCard all-time community view', () => {
+  const communityStats = {
+    'Summer 2025': [{ user: 'Alice', time: '02:00:00', pages: 100, characters: 1000, sources: 2 }],
+    'Winter 2025': [
+      { user: 'alice', time: '03:00:00', pages: 200, characters: 2000, sources: 3 },
+      { user: 'Bob', time: '01:00:00', pages: 50, characters: 500, sources: 1 },
+    ],
+  };
+
+  function buildAllTimeContext(overrides: Partial<SummaryDrawContext> = {}) {
+    return buildContext({
+      currentQuery: '',
+      isCommunityAllTime: true,
+      state: {
+        name: 'ALL TIME',
+        time: 6,
+        count: 2,
+        pages: 350,
+        chars: 3500,
+        volume: null,
+        sources: 6,
+        history: ['Summer 2025', 'Winter 2025'],
+        emoji: [],
+        emojiImage: null,
+      },
+      allStats: communityStats,
+      enabledMetrics: new Set(['time', 'pages']),
+      metricsOrder: ['time', 'pages'],
+      ...overrides,
+    });
+  }
+
+  it('draws the all-time title, selection header, and per-marathon community totals', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas();
+
+    drawSummaryCard(canvas, null, buildAllTimeContext());
+
+    const texts = ops.filter((op) => op.op === 'fillText').map((op) => op.text);
+    expect(texts).toContain('ALL TIME');
+    expect(texts).toContain("SUM '25");
+    expect(texts).toContain("WIN '25");
+    expect(texts).toContain('4h 0m • 250 pgs');
+    expect(texts).toContain('2h 0m • 100 pgs');
+  });
+
+  it('uses the localized all-time title without reshaping it as a marathon name', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas();
+    const context = buildAllTimeContext({ cardLanguage: 'ja' });
+    context.state.name = '全期間';
+
+    drawSummaryCard(canvas, null, context);
+
+    const texts = ops.filter((op) => op.op === 'fillText').map((op) => op.text);
+    expect(texts).toContain('全期間');
+  });
+
+  it('draws the calendar time breakdown on the hero, average, and sidebar', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas();
+    const context = buildAllTimeContext({
+      cardTimeDisplay: 'calendar',
+      enabledSummaryMetrics: new Set(['avgTime', 'pages']),
+      state: {
+        name: 'ALL TIME',
+        time: 73 + 1 / 60,
+        count: 2,
+        pages: 350,
+        chars: 3500,
+        volume: null,
+        sources: 6,
+        history: ['Summer 2025', 'Winter 2025'],
+        emoji: [],
+        emojiImage: null,
+      },
+    });
+
+    drawSummaryCard(canvas, null, context);
+
+    const texts = ops.filter((op) => op.op === 'fillText').map((op) => op.text);
+    expect(texts).toContain('3d 1h 1m');
+    expect(texts).toContain('avg 1d 12h 31m');
+    expect(texts).toContain('2h • 100 pgs');
+    expect(texts).toContain('4h • 250 pgs');
+  });
+
+  it('localizes calendar time units in Japanese', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas();
+    const context = buildContext({
+      cardLanguage: 'ja',
+      cardTimeDisplay: 'calendar',
+      state: {
+        name: 'GolyBidoof',
+        time: 73 + 1 / 60,
+        count: 1,
+        pages: 0,
+        chars: 0,
+        volume: null,
+        sources: 0,
+        history: ['Summer 2026'],
+        emoji: [],
+        emojiImage: null,
+      },
+      allStats: {
+        'Summer 2026': [{ user: 'GolyBidoof', time: `${73}:01:00`, pages: 0 }],
+      },
+    });
+
+    drawSummaryCard(canvas, null, context);
+
+    const texts = ops.filter((op) => op.op === 'fillText').map((op) => op.text);
+    expect(texts).toContain('3日1時間1分');
+  });
+
+  it('keeps the hero time centered while shrinking it to clear the sidebar', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas((text) => ({ width: text.length * 20 }));
+    const context = buildAllTimeContext({
+      cardTimeDisplay: 'calendar',
+      state: {
+        name: 'ALL TIME',
+        time: 2559 + 48 / 60,
+        count: 2,
+        pages: 350,
+        chars: 3500,
+        volume: null,
+        sources: 6,
+        history: ['Summer 2025', 'Winter 2025'],
+        emoji: [],
+        emojiImage: null,
+      },
+    });
+
+    drawSummaryCard(canvas, null, context);
+
+    const heroText = '3mo 16d 15h 48m';
+    const hero = ops.find(
+      (op): op is Extract<RecordedOp, { op: 'fillText' }> =>
+        op.op === 'fillText' && op.text === heroText,
+    );
+    expect(hero).toBeDefined();
+    expect(hero!.x).toBe(CANVAS_LAYOUT.width / 2);
+    const heroSize = Number(/ (\d+(?:\.\d+)?)px/.exec(hero!.font)?.[1]);
+    expect(heroSize).toBeLessThan(90);
+    expect(heroSize).toBeCloseTo(81.6, 2);
+    const scaledWidth = heroText.length * 20 * (heroSize / 90);
+    expect(hero!.x + scaledWidth / 2).toBeLessThanOrEqual(536.01);
+    expect(hero!.x - scaledWidth / 2).toBeGreaterThanOrEqual(263.99);
+  });
+
+  it('wraps a very wide hero time into two centered lines instead of shrinking it too far', () => {
+    stubOffscreenCanvas();
+    const { canvas, ops } = createMockCanvas((text) => ({ width: text.length * 60 }));
+    const context = buildAllTimeContext({
+      cardTimeDisplay: 'calendar',
+      state: {
+        name: 'ALL TIME',
+        time: 99999,
+        count: 2,
+        pages: 350,
+        chars: 3500,
+        volume: null,
+        sources: 6,
+        history: ['Summer 2025', 'Winter 2025'],
+        emoji: [],
+        emojiImage: null,
+      },
+    });
+
+    drawSummaryCard(canvas, null, context);
+
+    const first = ops.find(
+      (op): op is Extract<RecordedOp, { op: 'fillText' }> =>
+        op.op === 'fillText' && op.text === '11y 5mo',
+    );
+    const second = ops.find(
+      (op): op is Extract<RecordedOp, { op: 'fillText' }> =>
+        op.op === 'fillText' && op.text === '1d 15h',
+    );
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    expect(first!.x).toBe(CANVAS_LAYOUT.width / 2);
+    expect(second!.x).toBe(CANVAS_LAYOUT.width / 2);
+    const heroSize = Number(/ (\d+(?:\.\d+)?)px/.exec(first!.font)?.[1]);
+    expect(heroSize).toBeGreaterThan(51);
+    expect(heroSize).toBeCloseTo(55.21, 1);
+    const scaledFirstWidth = 7 * 60 * (heroSize / 90);
+    expect(first!.x + scaledFirstWidth / 2).toBeLessThanOrEqual(536.01);
+    expect(first!.x - scaledFirstWidth / 2).toBeGreaterThanOrEqual(263.99);
+
+    const texts = ops.filter((op) => op.op === 'fillText').map((op) => op.text);
+    expect(texts.some((text) => text.endsWith('…'))).toBe(true);
   });
 });

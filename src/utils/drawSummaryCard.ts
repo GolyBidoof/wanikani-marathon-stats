@@ -16,7 +16,7 @@ import {
   formatSidebarYear,
 } from '../constants/cardCopy';
 import { getMarathonOrder, parseTimeToHours } from './helpers';
-import { findUserEntry } from './statsQueries';
+import { computeCommunityTotals, findUserEntry } from './statsQueries';
 import {
   getUnifiedVolume,
   isVolumeConversionActive,
@@ -25,6 +25,7 @@ import {
 import type {
   AllStats,
   CardLanguage,
+  CardTimeDisplay,
   JaCardNumberStyle,
   MetricName,
   SummaryMetricName,
@@ -50,6 +51,8 @@ export interface SummaryCardState {
 export interface SummaryDrawContext {
   state: SummaryCardState;
   currentQuery: string;
+  /** Community aggregate card using the filtered all-time scope. */
+  isCommunityAllTime: boolean;
   accentColor: string;
   sortMode: string;
   showHistory: boolean;
@@ -57,6 +60,7 @@ export interface SummaryDrawContext {
   metricsOrder: MetricName[];
   enabledSummaryMetrics: Set<SummaryMetricName>;
   summaryMetricsOrder: SummaryMetricName[];
+  cardTimeDisplay: CardTimeDisplay;
   /** Local art for each badge slot, in draw order. */
   badgeImagePaths: string[];
   /** Name for the badge in screen-reader text, e.g. "ram" or "trunky rolling". */
@@ -79,8 +83,99 @@ function withJapaneseFonts(font: string, language: CardLanguage): string {
   );
 }
 
+function fontWithSize(fontTemplate: string, size: number, language: CardLanguage): string {
+  return withJapaneseFonts(fontTemplate.replace(/\d+(?:\.\d+)?px/, `${size}px`), language);
+}
+
+function fitFontSize(
+  canvasCtx: CanvasRenderingContext2D,
+  text: string,
+  fontTemplate: string,
+  baseSize: number,
+  maxWidth: number,
+  language: CardLanguage,
+  minSize = 20,
+): number {
+  canvasCtx.font = fontWithSize(fontTemplate, baseSize, language);
+  const measuredWidth = canvasCtx.measureText(text).width;
+  if (measuredWidth <= maxWidth) return baseSize;
+  return Math.max(minSize, (baseSize * maxWidth) / measuredWidth);
+}
+
+function fitTextWithEllipsis(
+  canvasCtx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string {
+  if (canvasCtx.measureText(text).width <= maxWidth) return text;
+  let candidate = text;
+  while (candidate.length > 1 && canvasCtx.measureText(`${candidate}…`).width > maxWidth) {
+    candidate = candidate.slice(0, -1);
+  }
+  return `${candidate.trimEnd()}…`;
+}
+
 const CANVAS_SCALE = 2;
 const BADGE_OUTLINE_COLOR = withAlpha(COLORS.black, 0.85);
+const HERO_TIME_FONT_SIZE = 90;
+const TOTAL_TIME_FONT_SIZE = 18;
+const AVERAGE_TIME_FONT_SIZE = 15;
+const HISTORY_MAX_WIDTH = 200;
+const TIME_SIDEBAR_GAP = 24;
+const HERO_WRAP_THRESHOLD = 46;
+const HERO_BAND_TOP = 132;
+const HERO_TWO_LINE_HEIGHT_FACTOR = 1.92;
+
+function splitTimeTokens(text: string): { tokens: string[]; separator: string } | null {
+  if (text.includes(' ')) {
+    const tokens = text.split(' ').filter(Boolean);
+    return tokens.length > 1 ? { tokens, separator: ' ' } : null;
+  }
+
+  const tokens = text.match(/\d+(?:年|か月|日|時間|分)/g);
+  if (tokens && tokens.length > 1 && tokens.join('') === text) {
+    return { tokens, separator: '' };
+  }
+  return null;
+}
+
+function computeWrappedTimeLayout(
+  canvasCtx: CanvasRenderingContext2D,
+  text: string,
+  fontTemplate: string,
+  baseSize: number,
+  maxWidth: number,
+  maxFontSize: number,
+  language: CardLanguage,
+): { lines: string[]; fontSize: number } | null {
+  const tokenGroups = splitTimeTokens(text);
+  if (!tokenGroups) return null;
+
+  const { tokens, separator } = tokenGroups;
+  canvasCtx.font = fontWithSize(fontTemplate, baseSize, language);
+  let bestLines: string[] | null = null;
+  let bestWidth = Number.POSITIVE_INFINITY;
+
+  for (let split = 1; split < tokens.length; split += 1) {
+    const firstLine = tokens.slice(0, split).join(separator);
+    const secondLine = tokens.slice(split).join(separator);
+    const widestLine = Math.max(
+      canvasCtx.measureText(firstLine).width,
+      canvasCtx.measureText(secondLine).width,
+    );
+    if (widestLine < bestWidth) {
+      bestWidth = widestLine;
+      bestLines = [firstLine, secondLine];
+    }
+  }
+
+  if (!bestLines || bestWidth <= 0) return null;
+  const widthLimitedSize = (baseSize * maxWidth) / bestWidth;
+  return {
+    lines: bestLines,
+    fontSize: Math.max(20, Math.min(maxFontSize, widthLimitedSize)),
+  };
+}
 
 function applyCardShadow(canvasCtx: CanvasRenderingContext2D) {
   canvasCtx.shadowColor = CARD_TEXT.shadow.color;
@@ -212,20 +307,29 @@ function drawCardChrome(canvasCtx: CanvasRenderingContext2D, accentColor: string
 
 /** Draws the title and reports how wide it ended up, so the badge can follow it. */
 function drawHeaderSection(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDrawContext): number {
-  const { state, currentQuery, cardLanguage, cardNicknameCase, cardJaNumberStyle } = ctx;
+  const {
+    state,
+    isCommunityAllTime,
+    currentQuery,
+    cardLanguage,
+    cardNicknameCase,
+    cardJaNumberStyle,
+  } = ctx;
   const copy = cardCopy[cardLanguage];
 
   canvasCtx.textAlign = 'left';
   canvasCtx.textBaseline = 'alphabetic';
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTitle, cardLanguage);
   canvasCtx.fillStyle = CARD_TEXT.colors.primary;
-  const title = formatCardTitle(
-    state.name,
-    cardLanguage,
-    Boolean(currentQuery),
-    cardNicknameCase,
-    cardJaNumberStyle,
-  );
+  const title = isCommunityAllTime
+    ? state.name
+    : formatCardTitle(
+        state.name,
+        cardLanguage,
+        Boolean(currentQuery),
+        cardNicknameCase,
+        cardJaNumberStyle,
+      );
   canvasCtx.fillText(title, CANVAS_LAYOUT.leftX, CANVAS_LAYOUT.titleBaselineY);
   const titleWidth = canvasCtx.measureText(title).width;
 
@@ -236,36 +340,107 @@ function drawHeaderSection(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDraw
   return titleWidth;
 }
 
-function drawCenterTime(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDrawContext) {
-  const { state, cardLanguage, cardJaNumberStyle, accentColor, enabledSummaryMetrics } = ctx;
+function drawCenterTime(
+  canvasCtx: CanvasRenderingContext2D,
+  ctx: SummaryDrawContext,
+  sidebarWidth: number,
+) {
+  const {
+    state,
+    cardLanguage,
+    cardJaNumberStyle,
+    cardTimeDisplay,
+    accentColor,
+    enabledSummaryMetrics,
+  } = ctx;
   const copy = cardCopy[cardLanguage];
   const showAverage = enabledSummaryMetrics.has('avgTime') && state.count > 0 && state.time > 0;
   const averageHours = showAverage ? state.time / state.count : 0;
 
-  // Nudge the hero time up slightly when the average line is present.
-  const timeY = showAverage ? 212 : 220;
-  const labelY = showAverage ? 242 : 250;
+  const heroText = formatHoursForCard(state.time, cardLanguage, cardJaNumberStyle, cardTimeDisplay);
+  const centerX = CANVAS_LAYOUT.width / 2;
+  const zoneLeft = CANVAS_LAYOUT.leftX;
+  const zoneRight =
+    sidebarWidth > 0
+      ? Math.max(centerX + 60, CANVAS_LAYOUT.rightX - sidebarWidth - TIME_SIDEBAR_GAP)
+      : CANVAS_LAYOUT.width - CANVAS_LAYOUT.leftX;
+  const maxWidth = Math.max(120, 2 * Math.min(centerX - zoneLeft, zoneRight - centerX));
 
-  canvasCtx.textAlign = 'center';
-  canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTimeBig, cardLanguage);
-  canvasCtx.fillStyle = CARD_TEXT.colors.primary;
-  canvasCtx.fillText(
-    formatHoursForCard(state.time, cardLanguage, cardJaNumberStyle),
-    CANVAS_LAYOUT.width / 2,
-    timeY,
+  const singleLineSize = fitFontSize(
+    canvasCtx,
+    heroText,
+    CANVAS_LAYOUT.fontTimeBig,
+    HERO_TIME_FONT_SIZE,
+    maxWidth,
+    cardLanguage,
   );
 
-  canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontTimeSub, cardLanguage);
-  drawAccentText(canvasCtx, copy.totalTimeRead, CANVAS_LAYOUT.width / 2, labelY, accentColor);
+  // Nudge the hero time up slightly when the average line is present.
+  const timeY = showAverage ? 206 : 214;
+  const labelY = showAverage ? 244 : 252;
+  let heroLines = [heroText];
+  let heroSize = singleLineSize;
+  let baselines = [timeY];
+
+  if (singleLineSize < HERO_WRAP_THRESHOLD) {
+    const bandBottom = showAverage ? 228 : 238;
+    const bandHeight = bandBottom - HERO_BAND_TOP;
+    const maxTwoLineSize = Math.min(HERO_TIME_FONT_SIZE, bandHeight / HERO_TWO_LINE_HEIGHT_FACTOR);
+    const wrapped = computeWrappedTimeLayout(
+      canvasCtx,
+      heroText,
+      CANVAS_LAYOUT.fontTimeBig,
+      HERO_TIME_FONT_SIZE,
+      maxWidth,
+      maxTwoLineSize,
+      cardLanguage,
+    );
+    if (wrapped && wrapped.fontSize > singleLineSize + 4) {
+      heroLines = wrapped.lines;
+      heroSize = wrapped.fontSize;
+      const blockHeight = heroSize * HERO_TWO_LINE_HEIGHT_FACTOR;
+      const top = HERO_BAND_TOP + (bandHeight - blockHeight) / 2;
+      const firstBaseline = top + heroSize * 0.75;
+      baselines = [firstBaseline, firstBaseline + heroSize * 0.92];
+    }
+  }
+
+  canvasCtx.textAlign = 'center';
+  canvasCtx.font = fontWithSize(CANVAS_LAYOUT.fontTimeBig, heroSize, cardLanguage);
+  canvasCtx.fillStyle = CARD_TEXT.colors.primary;
+  heroLines.forEach((line, index) => {
+    canvasCtx.fillText(line, centerX, baselines[index]);
+  });
+
+  const labelSize = fitFontSize(
+    canvasCtx,
+    copy.totalTimeRead,
+    CANVAS_LAYOUT.fontTimeSub,
+    TOTAL_TIME_FONT_SIZE,
+    maxWidth,
+    cardLanguage,
+  );
+  canvasCtx.font = fontWithSize(CANVAS_LAYOUT.fontTimeSub, labelSize, cardLanguage);
+  drawAccentText(canvasCtx, copy.totalTimeRead, centerX, labelY, accentColor);
 
   if (showAverage) {
-    canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontAvgTime, cardLanguage);
-    canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
-    canvasCtx.fillText(
-      `${copy.averageTime} ${formatHoursForCard(averageHours, cardLanguage, cardJaNumberStyle)}`,
-      CANVAS_LAYOUT.width / 2,
-      268,
+    const averageText = `${copy.averageTime} ${formatHoursForCard(
+      averageHours,
+      cardLanguage,
+      cardJaNumberStyle,
+      cardTimeDisplay,
+    )}`;
+    const averageSize = fitFontSize(
+      canvasCtx,
+      averageText,
+      CANVAS_LAYOUT.fontAvgTime,
+      AVERAGE_TIME_FONT_SIZE,
+      maxWidth,
+      cardLanguage,
     );
+    canvasCtx.font = fontWithSize(CANVAS_LAYOUT.fontAvgTime, averageSize, cardLanguage);
+    canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
+    canvasCtx.fillText(averageText, centerX, 272);
   }
 }
 
@@ -440,16 +615,19 @@ function buildHistoryMetricLine(marathonName: string, ctx: SummaryDrawContext): 
   const {
     allStats,
     currentQuery,
+    isCommunityAllTime,
     cardLanguage,
     cardJaNumberStyle,
     cardRoundNumbers,
+    cardTimeDisplay,
     metricsOrder,
     enabledMetrics,
     volumeConversion,
   } = ctx;
   const copy = cardCopy[cardLanguage];
-  const entry = findUserEntry(allStats, marathonName, currentQuery);
-  if (!entry) return '';
+  const entry = isCommunityAllTime ? null : findUserEntry(allStats, marathonName, currentQuery);
+  const totals = isCommunityAllTime ? computeCommunityTotals(allStats, marathonName) : null;
+  if (!entry && !totals) return '';
 
   const numberOptions = { jaNumberStyle: cardJaNumberStyle, roundNumbers: cardRoundNumbers };
   const useVolume = isVolumeConversionActive(volumeConversion, Boolean(currentQuery));
@@ -459,9 +637,12 @@ function buildHistoryMetricLine(marathonName: string, ctx: SummaryDrawContext): 
   for (const metric of effectiveOrder) {
     if (!enabledMetrics.has(metric)) continue;
 
-    if (metric === 'time' && entry.time) {
-      parts.push(formatHoursForCard(parseTimeToHours(entry.time), cardLanguage, cardJaNumberStyle));
-    } else if (metric === 'volume' && useVolume) {
+    if (metric === 'time') {
+      const time = totals ? totals.time : parseTimeToHours(entry?.time);
+      if (time > 0) {
+        parts.push(formatHoursForCard(time, cardLanguage, cardJaNumberStyle, cardTimeDisplay));
+      }
+    } else if (metric === 'volume' && useVolume && entry) {
       const volume = getUnifiedVolume(
         parseInt(String(entry.pages)) || 0,
         parseInt(String(entry.characters)) || 0,
@@ -475,24 +656,36 @@ function buildHistoryMetricLine(marathonName: string, ctx: SummaryDrawContext): 
             : copy.charsUnit(volume, numberOptions);
         parts.push(unit);
       }
-    } else if (metric === 'pages' && entry.pages) {
-      parts.push(copy.pagesUnit(parseInt(String(entry.pages)) || 0, numberOptions));
-    } else if (metric === 'chars' && entry.characters) {
-      parts.push(copy.charsUnit(parseInt(String(entry.characters)) || 0, numberOptions));
-    } else if (metric === 'sources' && entry.sources) {
-      parts.push(copy.sourcesUnit(parseInt(String(entry.sources)) || 0, numberOptions));
+    } else {
+      const value = totals
+        ? metric === 'pages'
+          ? totals.pages
+          : metric === 'chars'
+            ? totals.chars
+            : totals.sources
+        : metric === 'pages'
+          ? parseInt(String(entry?.pages)) || 0
+          : metric === 'chars'
+            ? parseInt(String(entry?.characters)) || 0
+            : parseInt(String(entry?.sources)) || 0;
+      if (value <= 0) continue;
+
+      if (metric === 'pages') parts.push(copy.pagesUnit(value, numberOptions));
+      else if (metric === 'chars') parts.push(copy.charsUnit(value, numberOptions));
+      else if (metric === 'sources') parts.push(copy.sourcesUnit(value, numberOptions));
     }
   }
 
   return parts.join(' • ');
 }
 
-function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDrawContext) {
+function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDrawContext): number {
   const {
     state,
     sortMode,
     showHistory,
     currentQuery,
+    isCommunityAllTime,
     allStats,
     excludedMarathons,
     cardLanguage,
@@ -503,22 +696,26 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
     volumeConversion,
   } = ctx;
 
-  if (!showHistory || state.history.length === 0 || !currentQuery) return;
+  if (state.history.length === 0) return 0;
+  if (!isCommunityAllTime && (!showHistory || !currentQuery)) {
+    return 0;
+  }
 
   const useVolume = isVolumeConversionActive(volumeConversion, Boolean(currentQuery));
   const effectiveOrder = metricsOrderForConversion(metricsOrder, useVolume) as MetricName[];
 
   canvasCtx.textAlign = 'right';
   let yPosition = CANVAS_LAYOUT.historyYStart;
+  let maxWidthUsed = 0;
 
   canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryHeader, cardLanguage);
-  drawAccentText(
+  const headerText = fitTextWithEllipsis(
     canvasCtx,
     getSidebarHeaderLabel(allStats, excludedMarathons, cardLanguage, cardJaNumberStyle),
-    CANVAS_LAYOUT.rightX,
-    yPosition,
-    accentColor,
+    HISTORY_MAX_WIDTH,
   );
+  maxWidthUsed = Math.max(maxWidthUsed, canvasCtx.measureText(headerText).width);
+  drawAccentText(canvasCtx, headerText, CANVAS_LAYOUT.rightX, yPosition, accentColor);
   yPosition += 18;
 
   const showingMetrics = effectiveOrder.some((metric) => enabledMetrics.has(metric));
@@ -526,7 +723,7 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
   const displayLimit = showingMetrics ? 9 : 15;
   const isTruncated = state.history.length > displayLimit;
   const visibleHistory =
-    isTruncated && sortMode === 'chrono'
+    isTruncated && sortMode === 'chrono' && !isCommunityAllTime
       ? state.history.slice(-displayLimit)
       : state.history.slice(0, displayLimit);
 
@@ -536,10 +733,12 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
     const labelText = formatSeasonLabel(season, year, cardLanguage, cardJaNumberStyle);
 
     canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryLabel, cardLanguage);
+    const fittedLabel = fitTextWithEllipsis(canvasCtx, labelText, HISTORY_MAX_WIDTH - 22);
+    const textWidth = canvasCtx.measureText(fittedLabel).width;
+    maxWidthUsed = Math.max(maxWidthUsed, textWidth + 18);
     canvasCtx.fillStyle = CARD_TEXT.colors.primary;
-    canvasCtx.fillText(labelText, CANVAS_LAYOUT.rightX, yPosition);
+    canvasCtx.fillText(fittedLabel, CANVAS_LAYOUT.rightX, yPosition);
 
-    const textWidth = canvasCtx.measureText(labelText).width;
     canvasCtx.textAlign = 'left';
     canvasCtx.fillText(emoji, CANVAS_LAYOUT.rightX - textWidth - 18, yPosition);
     canvasCtx.textAlign = 'right';
@@ -547,8 +746,10 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
     const metricLine = buildHistoryMetricLine(marathonName, ctx);
     if (metricLine) {
       canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistorySubline, cardLanguage);
+      const fittedMetricLine = fitTextWithEllipsis(canvasCtx, metricLine, HISTORY_MAX_WIDTH);
+      maxWidthUsed = Math.max(maxWidthUsed, canvasCtx.measureText(fittedMetricLine).width);
       canvasCtx.fillStyle = CARD_TEXT.colors.secondary;
-      canvasCtx.fillText(metricLine, CANVAS_LAYOUT.rightX, yPosition + 11);
+      canvasCtx.fillText(fittedMetricLine, CANVAS_LAYOUT.rightX, yPosition + 11);
     }
 
     yPosition += lineHeight;
@@ -556,14 +757,16 @@ function drawHistorySidebar(canvasCtx: CanvasRenderingContext2D, ctx: SummaryDra
 
   if (isTruncated) {
     canvasCtx.font = withJapaneseFonts(CANVAS_LAYOUT.fontHistoryLabel, cardLanguage);
-    drawAccentText(
+    const moreText = fitTextWithEllipsis(
       canvasCtx,
       cardCopy[cardLanguage].sidebarMore,
-      CANVAS_LAYOUT.rightX,
-      yPosition,
-      accentColor,
+      HISTORY_MAX_WIDTH,
     );
+    maxWidthUsed = Math.max(maxWidthUsed, canvasCtx.measureText(moreText).width);
+    drawAccentText(canvasCtx, moreText, CANVAS_LAYOUT.rightX, yPosition, accentColor);
   }
+
+  return maxWidthUsed;
 }
 
 export function drawSummaryCard(
@@ -590,9 +793,9 @@ export function drawSummaryCard(
   drawBackgroundImage(canvasCtx, bgImage);
   drawCardChrome(canvasCtx, ctx.accentColor);
   const titleWidth = drawHeaderSection(canvasCtx, ctx);
-  drawCenterTime(canvasCtx, ctx);
+  const sidebarWidth = drawHistorySidebar(canvasCtx, ctx);
+  drawCenterTime(canvasCtx, ctx, sidebarWidth);
   drawStatsRow(canvasCtx, ctx);
-  drawHistorySidebar(canvasCtx, ctx);
   drawEmojiBadge(canvasCtx, ctx, badgeImages, titleWidth);
 
   canvasCtx.restore();

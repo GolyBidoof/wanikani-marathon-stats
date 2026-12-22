@@ -3,10 +3,13 @@ import { useStore } from './StoreContext';
 import { useExactUser } from './useExactUser';
 import {
   computeCommunityTotals,
+  computeCommunityTotalsForMarathons,
   computeUserTotals,
   findLatestUserBadge,
+  getCommunityMarathonNames,
   sortMarathonNames,
 } from '../utils/statsQueries';
+import { cardCopy } from '../constants/cardCopy';
 import { describeBadge, emojiAssetPaths, resolveEmojiList } from '../constants/emoji';
 import {
   expandCombinedMetric,
@@ -21,6 +24,7 @@ import type { AllStats, MetricName } from '../types';
 
 export type SummaryProfileKey = string;
 export const HIDDEN_PROFILE_KEY = 'hidden';
+const EMPTY_EXCLUDED_MARATHONS = new Set<string>();
 
 function resolveProfileKey(profileKey: SummaryProfileKey, allUsers: string[]) {
   if (profileKey === HIDDEN_PROFILE_KEY || profileKey === 'community') {
@@ -36,7 +40,14 @@ function resolveProfileKey(profileKey: SummaryProfileKey, allUsers: string[]) {
 }
 
 export function useSummaryCardVisibility(allStats: AllStats, allUsers: string[]) {
-  const { currentBg, searchDraft, filterTotals, excludedMarathons } = useStore();
+  const {
+    currentBg,
+    searchDraft,
+    filterTotals,
+    excludedMarathons,
+    communityView,
+    communityExcludedMarathons,
+  } = useStore();
   const { exactUsername, isExactMatch, searchQuery, isPartialSearch } = useExactUser(allUsers);
 
   const draftMatch = findCanonicalUsername(allUsers, searchDraft);
@@ -46,9 +57,16 @@ export function useSummaryCardVisibility(allStats: AllStats, allUsers: string[])
     () => findMarathonByGif(allStats, currentBg),
     [allStats, currentBg],
   );
+  const isCommunityAllTime = !effectiveUsername && communityView === 'allTime';
 
   const totals = useMemo(() => {
     if (!effectiveUsername || !findCanonicalUsername(allUsers, effectiveUsername)) {
+      if (isCommunityAllTime) {
+        return computeCommunityTotalsForMarathons(
+          allStats,
+          getCommunityMarathonNames(allStats, communityExcludedMarathons),
+        );
+      }
       return computeCommunityTotals(allStats, selectedMarathon);
     }
 
@@ -56,12 +74,22 @@ export function useSummaryCardVisibility(allStats: AllStats, allUsers: string[])
       filterTotals,
       excludedMarathons,
     });
-  }, [allStats, effectiveUsername, allUsers, selectedMarathon, filterTotals, excludedMarathons]);
+  }, [
+    allStats,
+    effectiveUsername,
+    allUsers,
+    selectedMarathon,
+    filterTotals,
+    excludedMarathons,
+    isCommunityAllTime,
+    communityExcludedMarathons,
+  ]);
 
   const isCardHidden =
     isPartialSearch ||
     Boolean(searchQuery && !isExactMatch) ||
-    Boolean(isExactMatch && totals.history.length === 0);
+    Boolean(isExactMatch && totals.history.length === 0) ||
+    (isCommunityAllTime && totals.history.length === 0);
 
   return { exactUsername, effectiveUsername, isCardHidden };
 }
@@ -78,6 +106,8 @@ export function useSummaryDrawContext(
     userMarathonsOrder,
     enabledMetrics,
     excludedMarathons,
+    communityView,
+    communityExcludedMarathons,
     userMetricsOrder,
     summaryMetricsOrder,
     enabledSummaryMetrics,
@@ -88,6 +118,7 @@ export function useSummaryDrawContext(
     cardJaNumberStyle,
     cardRoundNumbers,
     cardShowEmoji,
+    cardTimeDisplay,
     volumeConversion,
   } = useStore();
 
@@ -100,9 +131,21 @@ export function useSummaryDrawContext(
     () => findMarathonByGif(allStats, currentBg),
     [allStats, currentBg],
   );
+  const isCommunityAllTime = !isExactMatch && communityView === 'allTime';
+  const effectiveExcludedMarathons = useMemo(() => {
+    if (isExactMatch) return excludedMarathons;
+    if (isCommunityAllTime) return communityExcludedMarathons;
+    return EMPTY_EXCLUDED_MARATHONS;
+  }, [isExactMatch, isCommunityAllTime, excludedMarathons, communityExcludedMarathons]);
 
   const totals = useMemo(() => {
     if (!isExactMatch) {
+      if (isCommunityAllTime) {
+        return computeCommunityTotalsForMarathons(
+          allStats,
+          getCommunityMarathonNames(allStats, communityExcludedMarathons),
+        );
+      }
       return computeCommunityTotals(allStats, selectedMarathon);
     }
 
@@ -110,7 +153,16 @@ export function useSummaryDrawContext(
       filterTotals,
       excludedMarathons,
     });
-  }, [allStats, exactUsername, isExactMatch, selectedMarathon, filterTotals, excludedMarathons]);
+  }, [
+    allStats,
+    exactUsername,
+    isExactMatch,
+    selectedMarathon,
+    filterTotals,
+    excludedMarathons,
+    isCommunityAllTime,
+    communityExcludedMarathons,
+  ]);
 
   const volumeActive = isVolumeConversionActive(volumeConversion, isExactMatch);
   // Marathon totals never merge pages into characters; only a reader's own card does.
@@ -124,7 +176,9 @@ export function useSummaryDrawContext(
   );
 
   const sortedHistory = useMemo(() => {
-    const visibleMarathons = totals.history.filter((name) => !excludedMarathons.has(name));
+    if (isCommunityAllTime) return [...totals.history].reverse();
+
+    const visibleMarathons = totals.history.filter((name) => !effectiveExcludedMarathons.has(name));
     const effectiveOrder = metricsOrderForConversion(
       userMetricsOrder,
       volumeActive,
@@ -141,7 +195,7 @@ export function useSummaryDrawContext(
     });
   }, [
     totals.history,
-    excludedMarathons,
+    effectiveExcludedMarathons,
     currentSortMode,
     userMetricsOrder,
     enabledMetrics,
@@ -150,9 +204,14 @@ export function useSummaryDrawContext(
     exactUsername,
     volumeConversion,
     volumeActive,
+    isCommunityAllTime,
   ]);
 
-  const cardTitle = isExactMatch ? displayName : selectedMarathon;
+  const cardTitle = isExactMatch
+    ? displayName
+    : isCommunityAllTime
+      ? cardCopy[cardLanguage].sidebarAllTime
+      : selectedMarathon;
   const badge = useMemo(
     () => (isExactMatch ? findLatestUserBadge(allStats, exactUsername) : undefined),
     [isExactMatch, allStats, exactUsername],
@@ -193,6 +252,7 @@ export function useSummaryDrawContext(
       badgeImagePaths,
       badgeLabel,
       currentQuery: exactUsername,
+      isCommunityAllTime,
       accentColor: currentAccentColor,
       sortMode: currentSortMode,
       showHistory,
@@ -200,13 +260,14 @@ export function useSummaryDrawContext(
       metricsOrder: userMetricsOrder,
       summaryMetricsOrder: viewSummaryOrder,
       enabledSummaryMetrics: viewSummaryMetrics,
-      excludedMarathons,
+      excludedMarathons: effectiveExcludedMarathons,
       allStats,
       cardLanguage,
       cardNicknameCase,
       cardJaNumberStyle,
       cardRoundNumbers,
       cardShowEmoji,
+      cardTimeDisplay,
       volumeConversion,
     }),
     [
@@ -218,6 +279,7 @@ export function useSummaryDrawContext(
       badgeImagePaths,
       badgeLabel,
       exactUsername,
+      isCommunityAllTime,
       currentAccentColor,
       currentSortMode,
       showHistory,
@@ -225,13 +287,14 @@ export function useSummaryDrawContext(
       userMetricsOrder,
       viewSummaryOrder,
       viewSummaryMetrics,
-      excludedMarathons,
+      effectiveExcludedMarathons,
       allStats,
       cardLanguage,
       cardNicknameCase,
       cardJaNumberStyle,
       cardRoundNumbers,
       cardShowEmoji,
+      cardTimeDisplay,
       volumeConversion,
       unifiedVolume,
     ],

@@ -7,11 +7,14 @@ import { formatNumber } from './numberFormat';
 export function buildAchievementCardDescription(ctx: SummaryDrawContext): string {
   const { state, currentQuery, cardLanguage, enabledSummaryMetrics, volumeConversion } = ctx;
   const isUser = Boolean(currentQuery);
+  const isCommunityAllTime = Boolean(ctx.isCommunityAllTime);
   const volumeActive = isVolumeConversionActive(volumeConversion, isUser);
 
-  const subject = i18n.t(isUser ? 'a11y.userSubject' : 'a11y.communitySubject', {
-    name: state.name,
-  });
+  const subject = isUser
+    ? i18n.t('a11y.userSubject', { name: state.name })
+    : isCommunityAllTime
+      ? i18n.t('a11y.communityAllTimeSubject')
+      : i18n.t('a11y.communitySubject', { name: state.name });
   const countLabel = i18n.t(isUser ? 'a11y.marathons' : 'a11y.participants');
   const showPages = enabledSummaryMetrics?.has('pages') ?? true;
   const showChars = enabledSummaryMetrics?.has('chars') ?? true;
@@ -43,7 +46,7 @@ export function buildAchievementCardDescription(ctx: SummaryDrawContext): string
   ].filter((part): part is string => Boolean(part));
 
   const historyNote =
-    isUser && state.history.length > 0
+    (isUser || isCommunityAllTime) && state.history.length > 0
       ? ` ${i18n.t('a11y.historyIncludes', { count: state.history.length })}`
       : '';
 

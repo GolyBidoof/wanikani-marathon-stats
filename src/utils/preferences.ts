@@ -4,6 +4,8 @@ import { detectBrowserLanguage, isAppLanguage, type AppLanguage } from '../i18n'
 import { DEFAULT_CHARS_PER_PAGE } from './volumeConversion';
 import type {
   CardLanguage,
+  CardTimeDisplay,
+  CommunityView,
   JaCardNumberStyle,
   MetricName,
   NicknameCase,
@@ -31,12 +33,15 @@ export interface PersistedPreferences {
   summaryMetricsOrder: SummaryMetricName[];
   showHistory: boolean;
   filterTotals: boolean;
+  communityView: CommunityView;
+  communityExcludedMarathons: string[];
   appLanguage: AppLanguage;
   cardLanguage: CardLanguage;
   cardNicknameCase: NicknameCase;
   cardJaNumberStyle: JaCardNumberStyle;
   cardRoundNumbers: boolean;
   cardShowEmoji: boolean;
+  cardTimeDisplay: CardTimeDisplay;
   volumeConversion: VolumeConversionConfig;
 }
 
@@ -49,9 +54,11 @@ const SUMMARY_METRIC_NAMES: SummaryMetricName[] = [
   'volume',
 ];
 const SORT_MODES: SortMode[] = ['chrono', 'metric', 'manual'];
+const COMMUNITY_VIEWS: CommunityView[] = ['marathon', 'allTime'];
 const CARD_LANGUAGES: CardLanguage[] = ['en', 'ja'];
 const NICKNAME_CASES: NicknameCase[] = ['normal', 'uppercase'];
 const JA_NUMBER_STYLES: JaCardNumberStyle[] = ['words', 'numbers'];
+const CARD_TIME_DISPLAYS: CardTimeDisplay[] = ['hours', 'calendar'];
 const VOLUME_UNITS: VolumeDisplayUnit[] = ['pages', 'chars'];
 
 function buildDefaultPreferences(
@@ -67,12 +74,15 @@ function buildDefaultPreferences(
     summaryMetricsOrder: ['avgTime', 'pages', 'chars', 'sources'],
     showHistory: true,
     filterTotals: false,
+    communityView: 'marathon',
+    communityExcludedMarathons: [],
     appLanguage: language,
     cardLanguage: language,
     cardNicknameCase: 'uppercase',
     cardJaNumberStyle: 'words',
     cardRoundNumbers: false,
     cardShowEmoji: true,
+    cardTimeDisplay: 'hours',
     volumeConversion: {
       enabled: false,
       displayAs: 'chars',
@@ -139,6 +149,12 @@ function sanitizePreferences(raw: unknown): PersistedPreferences {
     showHistory: typeof data.showHistory === 'boolean' ? data.showHistory : defaults.showHistory,
     filterTotals:
       typeof data.filterTotals === 'boolean' ? data.filterTotals : defaults.filterTotals,
+    communityView: COMMUNITY_VIEWS.includes(data.communityView as CommunityView)
+      ? (data.communityView as CommunityView)
+      : defaults.communityView,
+    communityExcludedMarathons: Array.isArray(data.communityExcludedMarathons)
+      ? data.communityExcludedMarathons.filter((name): name is string => typeof name === 'string')
+      : defaults.communityExcludedMarathons,
     appLanguage,
     cardLanguage,
     cardNicknameCase: NICKNAME_CASES.includes(data.cardNicknameCase as NicknameCase)
@@ -153,6 +169,9 @@ function sanitizePreferences(raw: unknown): PersistedPreferences {
         : defaults.cardRoundNumbers,
     cardShowEmoji:
       typeof data.cardShowEmoji === 'boolean' ? data.cardShowEmoji : defaults.cardShowEmoji,
+    cardTimeDisplay: CARD_TIME_DISPLAYS.includes(data.cardTimeDisplay as CardTimeDisplay)
+      ? (data.cardTimeDisplay as CardTimeDisplay)
+      : defaults.cardTimeDisplay,
     volumeConversion: {
       enabled:
         typeof data.volumeConversion?.enabled === 'boolean'

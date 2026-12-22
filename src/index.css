@@ -583,6 +583,50 @@ header h1 span {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+}
+
+.community-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.community-filter-group {
+  width: 100%;
+  background: color-mix(in srgb, var(--color-white) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 7%, transparent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.community-filter-group .filter-header-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.community-filter-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-white) 55%, transparent);
+}
+
+.community-filter-group .marathon-checkboxes {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.checkbox-pill-label--simple {
+  justify-content: flex-start;
+}
+
+.quick-btn.active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--text-primary);
 }
 
 .customizer-card {
@@ -1754,6 +1798,10 @@ footer {
   }
 
   .marathon-checkboxes {
+    grid-template-columns: 1fr;
+  }
+
+  .community-filter-group .marathon-checkboxes {
     grid-template-columns: 1fr;
   }
 

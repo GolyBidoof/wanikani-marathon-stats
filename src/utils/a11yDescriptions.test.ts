@@ -75,6 +75,7 @@ function buildCardContext(overrides: Partial<SummaryDrawContext> = {}): SummaryD
     badgeImagePaths: [],
     badgeLabel: null,
     currentQuery: 'Alice',
+    isCommunityAllTime: false,
     cardLanguage: 'ja',
     volumeConversion: { enabled: false, displayAs: 'chars', charsPerPage: 300 },
     ...overrides,
@@ -90,6 +91,32 @@ describe('buildAchievementCardDescription', () => {
     );
     expect(buildAchievementCardDescription(drawContext)).toContain('Card displayed in Japanese.');
     expect(buildAchievementCardDescription(drawContext)).toContain('Marathon history includes 2');
+  });
+
+  it('names the all-time community aggregate with history context', () => {
+    const context = buildCardContext({
+      currentQuery: '',
+      isCommunityAllTime: true,
+      state: {
+        name: 'ALL TIME',
+        count: 2,
+        pages: 30,
+        chars: 3000,
+        volume: null,
+        sources: 3,
+        time: 3.5,
+        history: ['Summer 2025', 'Winter 2025'],
+        emoji: [],
+        emojiImage: null,
+      },
+    });
+
+    const description = buildAchievementCardDescription(context);
+    expect(description).toContain(
+      'Achievement card for the all-time community readathon statistics.',
+    );
+    expect(description).toContain('participants: 2');
+    expect(description).toContain('Marathon history includes 2 events.');
   });
 
   it('names the badge only when it is actually shown', () => {

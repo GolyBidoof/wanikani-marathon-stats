@@ -23,9 +23,11 @@ export type SummaryMetricName = 'pages' | 'chars' | 'sources' | 'volume' | 'avgT
 export type ChartMetric = 'time' | 'participants' | 'characters' | 'pages' | 'sources' | 'volume';
 
 export type SortMode = 'chrono' | 'metric' | 'manual';
+export type CommunityView = 'marathon' | 'allTime';
 export type CardLanguage = 'en' | 'ja';
 export type NicknameCase = 'normal' | 'uppercase';
 export type JaCardNumberStyle = 'words' | 'numbers';
+export type CardTimeDisplay = 'hours' | 'calendar';
 export type VolumeDisplayUnit = 'pages' | 'chars';
 
 export interface VolumeConversionConfig {
@@ -58,6 +60,11 @@ export interface StoreContextType {
   excludedMarathons: Set<string>;
   setExcludedMarathons: Dispatch<SetStateAction<Set<string>>>;
   toggleMarathon: (name: string) => void;
+  communityView: CommunityView;
+  setCommunityView: (view: CommunityView) => void;
+  communityExcludedMarathons: Set<string>;
+  setCommunityExcludedMarathons: Dispatch<SetStateAction<Set<string>>>;
+  toggleCommunityMarathon: (name: string) => void;
   userMetricsOrder: MetricName[];
   setUserMetricsOrder: (order: MetricName[]) => void;
   summaryMetricsOrder: SummaryMetricName[];
@@ -78,6 +85,8 @@ export interface StoreContextType {
   setCardRoundNumbers: (round: boolean) => void;
   cardShowEmoji: boolean;
   setCardShowEmoji: (show: boolean) => void;
+  cardTimeDisplay: CardTimeDisplay;
+  setCardTimeDisplay: (display: CardTimeDisplay) => void;
   volumeConversion: VolumeConversionConfig;
   setVolumeConversionEnabled: (enabled: boolean) => void;
   setVolumeDisplayAs: (displayAs: VolumeDisplayUnit) => void;
