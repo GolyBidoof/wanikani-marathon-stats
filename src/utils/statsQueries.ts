@@ -133,7 +133,6 @@ export function computeCommunityTotals(allStats: AllStats, marathonName: string)
   };
 }
 
-/** Community totals across several marathons, counting each reader once. */
 export function computeCommunityTotalsForMarathons(
   allStats: AllStats,
   marathonNames: Iterable<string>,
@@ -280,7 +279,6 @@ export function buildMultiChartSeries(
     username: string;
     filterTotals: boolean;
     excludedMarathons: Set<string>;
-    /** Restricts the community chart to the selected all-time scope. */
     includedCommunityMarathons?: Set<string>;
     volumeConversion?: VolumeConversionConfig;
     volumeDisplayAs?: 'pages' | 'chars';

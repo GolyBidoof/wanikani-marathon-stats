@@ -51,7 +51,6 @@ export interface SummaryCardState {
 export interface SummaryDrawContext {
   state: SummaryCardState;
   currentQuery: string;
-  /** Community aggregate card using the filtered all-time scope. */
   isCommunityAllTime: boolean;
   accentColor: string;
   sortMode: string;
