@@ -1303,7 +1303,7 @@ header h1 span {
 
 .stat-item--pace .stat-value {
   font-size: 0.95rem;
-  color: color-mix(in srgb, var(--card-accent) 45%, var(--color-white));
+  color: var(--card-accent);
 }
 
 /* No longer needed with flexbox row distribution. */

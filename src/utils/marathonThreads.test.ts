@@ -7,6 +7,7 @@ describe('marathonThreads', () => {
     expect(getMarathonThreadUrl('Spring 2026')).toBe('https://community.wanikani.com/t/73789');
     expect(getMarathonThreadUrl('Summer 2026')).toBe('https://community.wanikani.com/t/74572');
     expect(getMarathonThreadUrl('Autumn 2026')).toBe('https://community.wanikani.com/t/75644');
+    expect(getMarathonThreadUrl('Winter 2026')).toBe('https://community.wanikani.com/t/76866');
   });
 
   it('returns null for unknown marathons', () => {

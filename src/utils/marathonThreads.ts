@@ -10,6 +10,7 @@ const MARATHON_THREAD_URLS: Record<string, string> = {
   'Spring 2026': 'https://community.wanikani.com/t/73789',
   'Summer 2026': 'https://community.wanikani.com/t/74572',
   'Autumn 2026': 'https://community.wanikani.com/t/75644',
+  'Winter 2026': 'https://community.wanikani.com/t/76866',
 };
 
 export function getMarathonThreadUrl(marathonName: string): string | null {
