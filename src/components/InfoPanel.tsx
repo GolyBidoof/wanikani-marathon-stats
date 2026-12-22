@@ -1,11 +1,12 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SITE } from '../constants';
+import { getSiteCredits, SITE } from '../constants';
 
 export default function InfoPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
+  const credits = getSiteCredits(i18n.resolvedLanguage ?? i18n.language);
 
   return (
     <div className="info-toggle">
@@ -29,7 +30,7 @@ export default function InfoPanel() {
           style={{ display: 'block', animation: 'slideDown 0.3s ease' }}
         >
           <div className="info-content">
-            <p>{t('info.description')}</p>
+            <p>{t('info.description', credits)}</p>
             <p>{t('info.contribution')}</p>
             <a
               href={SITE.latestMarathon.threadUrl}

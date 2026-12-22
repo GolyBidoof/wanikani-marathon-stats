@@ -3,7 +3,10 @@ import { axe } from 'jest-axe';
 import { describe, expect, it } from 'vitest';
 import InfoPanel from './InfoPanel';
 import i18n from '../i18n';
-import { SITE } from '../constants';
+import { getSiteCredits, SITE } from '../constants';
+
+const englishCredits = getSiteCredits('en');
+const japaneseCredits = getSiteCredits('ja');
 
 describe('InfoPanel', () => {
   it('keeps the organization thread as a low-key link behind the panel toggle', () => {
@@ -27,7 +30,7 @@ describe('InfoPanel', () => {
   });
 
   it('still credits soggyboy alongside the organization crew', () => {
-    const credits = i18n.t('header.footerCredits');
+    const credits = i18n.t('header.footerCredits', englishCredits);
     expect(credits).toContain('Malinkal');
     expect(credits).toContain('Midnightblue');
     expect(credits).toContain('organization crew');
@@ -35,15 +38,16 @@ describe('InfoPanel', () => {
   });
 
   it('breaks the footer credit line before the data credit', () => {
-    // Rendered with `white-space: pre-line`, so the break has to be in the copy.
-    expect(i18n.t('header.footerCredits')).toMatch(/\nData curated by GolyBidoof\./);
-    expect(i18n.getResource('en', 'translation', 'header.footerCredits')).toContain('\n');
-    void i18n.changeLanguage('ja');
-    expect(i18n.t('header.footerCredits')).toMatch(/\nデータ整備：GolyBidoof。/);
-    void i18n.changeLanguage('en');
+    const english = i18n.t('header.footerCredits', englishCredits);
+    const japanese = i18n.t('header.footerCredits', { lng: 'ja', ...japaneseCredits });
+    expect(english).toMatch(/\nData curated by GolyBidoof\./);
+    expect(japanese).toMatch(/\nデータ整備：GolyBidoof。/);
   });
 
   it('names the organization crew in the info copy', () => {
-    expect(i18n.t('info.description')).toContain('organization crew');
+    expect(i18n.t('info.description', englishCredits)).toContain('organization crew');
+    expect(i18n.t('info.description', { lng: 'ja', ...japaneseCredits })).toContain(
+      'リーダソン運営チーム',
+    );
   });
 });

@@ -10,7 +10,42 @@ export const SITE = {
   forumsUrl: site.forumsUrl,
   organizationUrl: site.organizationUrl,
   latestMarathon: site.latestMarathon,
+  credits: site.credits,
 } as const;
+
+type SiteLanguage = 'en' | 'ja';
+
+function getSiteLanguage(language?: string): SiteLanguage {
+  return language?.toLowerCase().startsWith('ja') ? 'ja' : 'en';
+}
+
+function capitalizeFirst(value: string) {
+  return value ? `${value[0].toUpperCase()}${value.slice(1)}` : value;
+}
+
+function getOrganizers(language: SiteLanguage) {
+  const { lead, crew } = SITE.credits.organizers;
+  return language === 'ja' ? `${lead}と${crew.ja}` : `${lead} and the ${crew.en}`;
+}
+
+function getPreviousOrganizers(language: SiteLanguage) {
+  const names = SITE.credits.previousOrganizers.map((organizer) => organizer.name);
+  if (language === 'ja') return names.join('・');
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+export function getSiteCredits(language?: string) {
+  const locale = getSiteLanguage(language);
+  return {
+    organizers: getOrganizers(locale),
+    previousOrganizers: getPreviousOrganizers(locale),
+    founder: SITE.credits.founder,
+    founderCapitalized: capitalizeFirst(SITE.credits.founder),
+    founderMarathons: SITE.credits.founderMarathons,
+    curator: SITE.credits.curator,
+  };
+}
 
 export const gifBackgrounds: string[] = gifs;
 

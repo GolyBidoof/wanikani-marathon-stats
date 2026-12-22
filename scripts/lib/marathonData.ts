@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marathonNameToGifFilename } from '../../src/utils/parseMarathonTable.ts';
+import type { AllStats } from '../../src/types/index.ts';
 
 const scriptsDirectory = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(scriptsDirectory, '../..');
@@ -13,8 +14,17 @@ export const PATHS = {
   users: join(DATA_DIR, 'users.json'),
   meta: join(DATA_DIR, 'meta.json'),
   gifs: join(DATA_DIR, 'gifs.json'),
+  threads: join(DATA_DIR, 'marathon-threads.json'),
   site: join(DATA_DIR, 'site.json'),
   readme: join(ROOT, 'README.md'),
+};
+
+export type SiteCredits = {
+  founder: string;
+  founderMarathons: number;
+  organizers: { lead: string; crew: { en: string; ja: string } };
+  previousOrganizers: Array<{ name: string; role: string }>;
+  curator: string;
 };
 
 export type SiteConfig = {
@@ -28,6 +38,7 @@ export type SiteConfig = {
     name: string;
     threadUrl: string;
   };
+  credits: SiteCredits;
 };
 
 export function readJson(filePath: string) {
@@ -42,9 +53,51 @@ export function latestMarathonThreadLabel(marathonName: string) {
   return `${marathonName} Readathon Thread`;
 }
 
+const MARATHON_NAME_PATTERN = /^(Spring|Summer|Fall|Autumn|Winter)\s+\d{4}$/;
+
+export function validateMarathonName(marathonName: string) {
+  if (!MARATHON_NAME_PATTERN.test(marathonName)) {
+    throw new Error(`Marathon name must look like "Spring 2027" (received "${marathonName}")`);
+  }
+}
+
+export function normalizeThreadUrl(threadUrl: string) {
+  const url = new URL(threadUrl.trim());
+  url.search = '';
+  url.hash = '';
+  const segments = url.pathname.split('/').filter(Boolean);
+  if (segments[0] === 't') {
+    if (/^\d+$/.test(segments[1] ?? '')) {
+      url.pathname = `/${segments.slice(0, 2).join('/')}`;
+    } else if (/^\d+$/.test(segments[2] ?? '')) {
+      url.pathname = `/${segments.slice(0, 3).join('/')}`;
+    }
+  }
+  return url.toString().replace(/\/$/, '');
+}
+
 const README_LINKS_HEADING = '## Visit us and join the next one here!';
 
-export function syncReadmeLinks(site: SiteConfig = readJson(PATHS.site) as SiteConfig) {
+function readmeCommunityIntro(site: SiteConfig) {
+  const { credits } = site;
+  return `The tradition was started by **${credits.founder}**, and these days the events are organized by **${credits.organizers.lead}** and the ${credits.organizers.crew.en} on the forums. This stats page is just a friendly place to look back on our efforts to learn Japanese together: search for a username, look at the past marathons, and make a shareable achievement card if you like.`;
+}
+
+function readmeCredits(site: SiteConfig) {
+  const { credits } = site;
+  const previous = [...credits.previousOrganizers]
+    .reverse()
+    .map((organizer) => `- **${organizer.name}** - ${organizer.role}`);
+  return [
+    `- **${credits.organizers.lead}** and the [${credits.organizers.crew.en}](${site.organizationUrl}) - keep the readathons going`,
+    ...previous,
+    `- **${credits.founder}** - started the whole tradition`,
+    `- **${credits.curator}** - built and tends this tracker.`,
+    '- **Twemoji** (CC-BY 4.0) - the reader badge emoji artwork in `public/badges/emoji`.',
+  ].join('\n');
+}
+
+export function syncReadme(site: SiteConfig = readJson(PATHS.site) as SiteConfig) {
   const readme = readFileSync(PATHS.readme, 'utf8');
   const threadLabel = latestMarathonThreadLabel(site.latestMarathon.name);
   const linksSection = `${README_LINKS_HEADING}
@@ -59,8 +112,20 @@ export function syncReadmeLinks(site: SiteConfig = readJson(PATHS.site) as SiteC
   if (!linksSectionPattern.test(readme)) {
     throw new Error(`Could not find "${README_LINKS_HEADING}" section in README.md to update`);
   }
+  const introPattern = /^The tradition was started by [^\n]+/m;
+  if (!introPattern.test(readme)) {
+    throw new Error('Could not find the community intro paragraph in README.md to update');
+  }
+  const creditsPattern = /(## Credits\n\n)(?:- .+\n)+/;
+  if (!creditsPattern.test(readme)) {
+    throw new Error('Could not find the "## Credits" section in README.md to update');
+  }
 
-  writeFileSync(PATHS.readme, readme.replace(linksSectionPattern, linksSection), 'utf8');
+  const updated = readme
+    .replace(linksSectionPattern, () => linksSection)
+    .replace(introPattern, () => readmeCommunityIntro(site))
+    .replace(creditsPattern, (_match, heading: string) => `${heading}${readmeCredits(site)}\n`);
+  writeFileSync(PATHS.readme, updated, 'utf8');
   return {
     threadLabel,
     threadUrl: site.latestMarathon.threadUrl,
@@ -69,13 +134,21 @@ export function syncReadmeLinks(site: SiteConfig = readJson(PATHS.site) as SiteC
 }
 
 export function updateLatestMarathon(marathonName: string, threadUrl: string) {
+  validateMarathonName(marathonName);
+  const normalizedUrl = normalizeThreadUrl(threadUrl);
   const site = readJson(PATHS.site) as SiteConfig;
+  const threads = readJson(PATHS.threads) as Record<string, string>;
   site.latestMarathon = {
     name: marathonName,
-    threadUrl,
+    threadUrl: normalizedUrl,
   };
+  threads[marathonName] = normalizedUrl;
+  const sortedThreads = Object.fromEntries(
+    sortMarathonNames(Object.keys(threads)).map((name) => [name, threads[name]]),
+  );
   writeJson(PATHS.site, site);
-  syncReadmeLinks(site);
+  writeJson(PATHS.threads, sortedThreads);
+  syncReadme(site);
   return site.latestMarathon;
 }
 
@@ -130,6 +203,37 @@ export function buildUsersList(
   );
 }
 
+export function renameUserInStats(allStats: AllStats, from: string, to: string) {
+  const fromName = from.trim();
+  const toName = to.trim();
+  if (!fromName || !toName) throw new Error('Both --from and --to are required.');
+  if (fromName === toName) throw new Error('The old and new usernames are identical.');
+
+  const fromLower = fromName.toLowerCase();
+  const toLower = toName.toLowerCase();
+  let replacements = 0;
+  const renamedStats: AllStats = {};
+
+  for (const [marathonName, participants] of Object.entries(allStats)) {
+    if (
+      fromLower !== toLower &&
+      participants.some((participant) => participant.user.toLowerCase() === toLower)
+    ) {
+      throw new Error(
+        `Cannot rename "${fromName}" to "${toName}": ${marathonName} already includes "${toName}".`,
+      );
+    }
+    renamedStats[marathonName] = participants.map((participant) => {
+      if (participant.user.toLowerCase() !== fromLower) return participant;
+      replacements += 1;
+      return { ...participant, user: toName };
+    });
+  }
+
+  if (replacements === 0) throw new Error(`No participant named "${fromName}" was found.`);
+  return { allStats: renamedStats, replacements };
+}
+
 export function syncGifList(allStats: Record<string, unknown>) {
   const publicGifFilenames = new Set(
     existsSync(PUBLIC_DIR)
@@ -166,7 +270,7 @@ export function rewriteDerivedData({
 
   writeJson(PATHS.users, users);
   writeJson(PATHS.gifs, gifs);
-  const readmeLinks = syncReadmeLinks();
+  const readmeLinks = syncReadme();
 
   if (bumpLastUpdated) {
     const meta = existsSync(PATHS.meta) ? (readJson(PATHS.meta) as Record<string, string>) : {};
@@ -182,6 +286,7 @@ export function upsertMarathon(
   participants: unknown[],
   { dryRun = false, bumpLastUpdated = true }: { dryRun?: boolean; bumpLastUpdated?: boolean } = {},
 ) {
+  validateMarathonName(marathonName);
   const allStats = readJson(PATHS.allStats) as Record<string, unknown>;
   const statsWithUpsertedMarathon = { ...allStats, [marathonName]: participants };
   const chronologicallyOrderedStats: Record<string, unknown> = {};

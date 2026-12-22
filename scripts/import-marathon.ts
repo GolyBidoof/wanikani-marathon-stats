@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { emojiAssetPaths } from '../src/constants/emoji.ts';
 import { marathonNameToGifFilename, parseMarathonTable } from '../src/utils/parseMarathonTable.ts';
+import { addMarathonGif } from './lib/cardPreviews.ts';
 import { updateLatestMarathon, upsertMarathon, PATHS, PUBLIC_DIR } from './lib/marathonData.ts';
 
 function printHelp() {
@@ -11,16 +12,18 @@ function printHelp() {
 Usage:
   npm run import-marathon -- --name "Summer 2026" --file results.md
   npm run import-marathon -- --name "Summer 2026" --thread-url "https://community.wanikani.com/t/..." --file results.md
+  npm run import-marathon -- --name "Summer 2026" --gif ~/Downloads/summer.gif --file results.md
   npm run import-marathon -- --name "Summer 2026" --dry-run --file results.md
 
 Options:
   --name <Season Year>   e.g. "Autumn 2025"
   --file <path>          markdown table (or pipe via stdin)
-  --thread-url <url>     updates the "latest marathon" link in the site + README
+  --thread-url <url>     updates the marathon thread map, latest link in site + README
+  --gif <path>           installs public/<seasonyear>.gif and generates its preview
   --dry-run              preview only, don't write files
   --help
 
-Drop the matching GIF in public/ as summer2026.gif (season + year, lowercase, no space).
+The matching GIF is stored in public/ as summer2026.gif (season + year, lowercase, no space).
 Reader badges come from the ":tada:" column; glyph art lives in public/badges/emoji/.
 `);
 }
@@ -30,9 +33,17 @@ function parseArgs(argv: string[]) {
     file: string | null;
     name: string | null;
     threadUrl: string | null;
+    gif: string | null;
     dryRun: boolean;
     help: boolean;
-  } = { file: null, name: null, threadUrl: null, dryRun: false, help: false };
+  } = {
+    file: null,
+    name: null,
+    threadUrl: null,
+    gif: null,
+    dryRun: false,
+    help: false,
+  };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
@@ -46,6 +57,7 @@ function parseArgs(argv: string[]) {
       parsedArguments.name = nameParts.join(' ') || null;
     } else if (argument === '--file') parsedArguments.file = argv[++index] ?? null;
     else if (argument === '--thread-url') parsedArguments.threadUrl = argv[++index] ?? null;
+    else if (argument === '--gif') parsedArguments.gif = argv[++index] ?? null;
     else if (!argument.startsWith('-') && !parsedArguments.file) parsedArguments.file = argument;
     else throw new Error(`Unknown argument: ${argument}`);
   }
@@ -60,7 +72,7 @@ function readMarkdown(filePath: string | null) {
   return readFileSync(0, 'utf8');
 }
 
-function main() {
+async function main() {
   const parsedArguments = parseArgs(process.argv.slice(2));
   if (parsedArguments.help) {
     printHelp();
@@ -101,11 +113,24 @@ function main() {
     console.log('\nDry run — sample entries:');
     console.log(JSON.stringify(participants.slice(0, 3), null, 2));
     console.log(`\nWould write marathon to ${PATHS.allStats}`);
-    console.log(`Expected GIF: public/${expectedGifFilename}`);
+    if (parsedArguments.gif) {
+      console.log(
+        `Would install public/${expectedGifFilename} from ${parsedArguments.gif} and generate its preview`,
+      );
+    } else {
+      console.log(`Expected GIF: public/${expectedGifFilename}`);
+    }
     if (parsedArguments.threadUrl) {
       console.log(`Would set latest marathon thread: ${parsedArguments.threadUrl}`);
     }
     return;
+  }
+
+  if (parsedArguments.gif) {
+    const gifResult = await addMarathonGif(marathonName, parsedArguments.gif);
+    console.log(
+      `\nInstalled public/${gifResult.filename} (preview ${gifResult.preview.preview}, accent ${gifResult.preview.accent})`,
+    );
   }
 
   const syncResult = upsertMarathon(marathonName, participants, {
@@ -130,9 +155,7 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error) => {
   console.error(`\nError: ${error instanceof Error ? error.message : error}`);
   process.exitCode = 1;
-}
+});

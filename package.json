@@ -9,6 +9,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "import-marathon": "node --experimental-strip-types scripts/import-marathon.ts",
+    "add-marathon-gif": "node --experimental-strip-types scripts/add-marathon-gif.ts",
+    "rename-user": "node --experimental-strip-types scripts/rename-user.ts",
     "sync-data": "node --experimental-strip-types scripts/sync-data.ts",
     "generate-card-previews": "node --experimental-strip-types scripts/generate-card-previews.ts",
     "lint": "eslint .",

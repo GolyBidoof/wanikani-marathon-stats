@@ -14,6 +14,7 @@ import AchievementCustomizeArea from './components/AchievementCustomizeArea';
 import IndividualCards from './components/IndividualCards';
 import LoadingSkeleton from './components/LoadingSkeleton';
 import { formatLastUpdated } from './utils/formatDate';
+import { getSiteCredits } from './constants';
 import { localeTagForLanguage } from './i18n';
 import type { DataProps } from './types';
 
@@ -69,11 +70,12 @@ function PageShell({ children }: { children: ReactNode }) {
 }
 
 function AppContent({ allStats, allUsers, lastUpdated }: DataProps & { lastUpdated: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { appLanguage } = useStore();
   useUrlUserSync(allUsers);
   const { exactUsername } = useExactUser(allUsers);
   usePageMeta({ username: exactUsername || undefined });
+  const credits = getSiteCredits(i18n.resolvedLanguage ?? i18n.language);
 
   return (
     <>
@@ -91,7 +93,7 @@ function AppContent({ allStats, allUsers, lastUpdated }: DataProps & { lastUpdat
       </Suspense>
       <IndividualCards allStats={allStats} allUsers={allUsers} />
       <footer>
-        <p className="footer-credits">{t('header.footerCredits')}</p>
+        <p className="footer-credits">{t('header.footerCredits', credits)}</p>
         <p className="footer-github">
           <a
             href="https://github.com/GolyBidoof/wanikani-marathon-stats"

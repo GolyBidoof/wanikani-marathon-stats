@@ -8,5 +8,27 @@
   "latestMarathon": {
     "name": "Winter 2026",
     "threadUrl": "https://community.wanikani.com/t/2026-winter-solstice-24-hour-readathon-%E5%86%AC%E8%87%B3/76866"
+  },
+  "credits": {
+    "founder": "taiyousea",
+    "founderMarathons": 8,
+    "organizers": {
+      "lead": "Malinkal",
+      "crew": {
+        "en": "readathon organization crew",
+        "ja": "リーダソン運営チーム"
+      }
+    },
+    "previousOrganizers": [
+      {
+        "name": "soggyboy",
+        "role": "organized the readathons before that"
+      },
+      {
+        "name": "Midnightblue",
+        "role": "previously organized the readathons"
+      }
+    ],
+    "curator": "GolyBidoof"
   }
 }
