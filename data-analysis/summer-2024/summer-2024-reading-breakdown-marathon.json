@@ -1,0 +1,1330 @@
+{
+  "metadata": {
+    "season": "Summer 2024",
+    "scope": "whole marathon",
+    "description": "Whole-marathon Summer 2024 reading breakdown aggregating known source rows across all readers without mapping rows to individual people.",
+    "based_on": [
+      "data/all_stats.json",
+      "data-analysis/summer-2024/summer-2024-reading-breakdown-by-user.json"
+    ],
+    "main_category_order": [
+      "manga_and_comics",
+      "prose",
+      "video_games_and_visual_novels",
+      "others"
+    ],
+    "subcategory_order": {
+      "manga_and_comics": [
+        "manga",
+        "webcomic",
+        "unspecified"
+      ],
+      "prose": [
+        "novel",
+        "light_novel",
+        "childrens_novel",
+        "short_story",
+        "nonfiction",
+        "unspecified"
+      ],
+      "video_games_and_visual_novels": [
+        "visual_novel",
+        "video_game",
+        "unspecified"
+      ],
+      "others": [
+        "textbook",
+        "graded_reader",
+        "unknown",
+        "unspecified"
+      ]
+    },
+    "metric_order": [
+      "time",
+      "pages",
+      "characters",
+      "sources"
+    ],
+    "methodology": [
+      "Source rows aggregate known titles by Japanese base title across readers within each broad category and subcategory; rows are not mapped to individual people.",
+      "Subcategory and category totals aggregate the per-reader subcategory metrics for subcategories that contain at least one known source; source rows show their known title metrics and can be partial where titles lack per-source values.",
+      "unknown/unspecified subcategories and titles marked unknown, likely, or with unknown publication are omitted instead of shown as source rows; per-reader subcategories with only unknown titles are excluded from the marathon totals.",
+      "reported_totals is the sum of data/all_stats.json reported totals across readers where that metric is present. not_accounted_for is reported_totals minus accounted totals (signed; negative means the semantic source breakdown overshoots the reported total).",
+      "Volume counts on aggregated source rows use the union of known volume labels; if any contributing row has an unknown volume status, volume metadata is hidden for that source.",
+      "reader_count is the number of distinct readers contributing to an aggregated source row and readers lists each reader's per-metric contribution and volume labels for drill-down."
+    ]
+  },
+  "marathon": {
+    "totals": {
+      "time": 164580,
+      "pages": 3206,
+      "characters": 50400,
+      "sources": 49
+    },
+    "reported_totals": {
+      "time": 186600,
+      "pages": 3322,
+      "characters": 56600,
+      "sources": 50
+    },
+    "not_accounted_for": {
+      "time": 22020,
+      "pages": 116,
+      "characters": 6200,
+      "sources": 1
+    },
+    "manga_and_comics": {
+      "totals": {
+        "time": 99600,
+        "pages": 3016,
+        "characters": 0,
+        "sources": 39
+      },
+      "subcategories": [
+        {
+          "key": "manga",
+          "metrics": {
+            "time": 99600,
+            "pages": 3016,
+            "characters": 0,
+            "sources": 39
+          },
+          "titles": [
+            {
+              "title_ja": "とんがり帽子のアトリエ",
+              "title_en": "Witch Hat Atelier",
+              "reader_count": 4,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                },
+                {
+                  "user_id": "p_97624b6ab8f83988",
+                  "metrics": {
+                    "time": 7800,
+                    "pages": 265,
+                    "characters": null,
+                    "sources": 2
+                  },
+                  "volume_count": 2,
+                  "volume_labels": [
+                    "1",
+                    "2"
+                  ]
+                },
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 5400,
+                    "pages": 160,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                },
+                {
+                  "user_id": "p_537e0083ea3df811",
+                  "metrics": {
+                    "time": 9900,
+                    "pages": 192,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "3"
+                  ]
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 23100,
+                "pages": 617,
+                "characters": null,
+                "sources": 5
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "葬送のフリーレン",
+              "title_en": "Sousou no Frieren",
+              "reader_count": 3,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                },
+                {
+                  "user_id": "p_97624b6ab8f83988",
+                  "metrics": {
+                    "time": 10800,
+                    "pages": 188,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                },
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 3900,
+                    "pages": 14,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 14700,
+                "pages": 202,
+                "characters": null,
+                "sources": 3
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "海のそこ",
+              "title_en": "Umi no Soko",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_97624b6ab8f83988",
+                  "metrics": {
+                    "time": 9000,
+                    "pages": 160,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 9000,
+                "pages": 160,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "東方茨歌仙",
+              "title_en": "Touhou Ibarakasen ~ Wild and Horned Hermit",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 5400,
+                    "pages": 60,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 5400,
+                "pages": 60,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "四月は君の嘘",
+              "title_en": "Shigatsu wa Kimi no Uso (Your Lie in April) vol. 1",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_537e0083ea3df811",
+                  "metrics": {
+                    "time": 3900,
+                    "pages": 138,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "1"
+              ],
+              "metrics": {
+                "time": 3900,
+                "pages": 138,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "気になってる人が男じゃなかった",
+              "title_en": "Ki ni Natteru Hito ga Otoko ja Nakatta vol. 1",
+              "reader_count": 2,
+              "readers": [
+                {
+                  "user_id": "p_97624b6ab8f83988",
+                  "metrics": {
+                    "time": null,
+                    "pages": 111,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "2"
+                  ]
+                },
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 3600,
+                    "pages": 100,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                }
+              ],
+              "volume_count": 2,
+              "volume_labels": [
+                "1",
+                "2"
+              ],
+              "metrics": {
+                "time": 3600,
+                "pages": 211,
+                "characters": null,
+                "sources": 2
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "アオのハコ",
+              "title_en": "Ao no Hako (Blue Box) vol. 7",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 3600,
+                    "pages": 200,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "7"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "7"
+              ],
+              "metrics": {
+                "time": 3600,
+                "pages": 200,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "僕の心のヤバイやつ",
+              "title_en": "Boku no Kokoro no Yabai Yatsu vol. 2",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 3600,
+                    "pages": 160,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "2"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "2"
+              ],
+              "metrics": {
+                "time": 3600,
+                "pages": 160,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "ちいさな森のオオカミちゃん",
+              "title_en": "Chiisana Mori no Ookami-chan vol. 2",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_537e0083ea3df811",
+                  "metrics": {
+                    "time": 3300,
+                    "pages": 154,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "2"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "2"
+              ],
+              "metrics": {
+                "time": 3300,
+                "pages": 154,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "イジらないで、長瀞さん",
+              "title_en": "Ijiranaide, Nagatoro-san vol. 2",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 1800,
+                    "pages": 160,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "2"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "2"
+              ],
+              "metrics": {
+                "time": 1800,
+                "pages": 160,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "マジで付き合う15分前",
+              "title_en": "Maji de Tsukiau 15-fun Mae",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 1380,
+                    "pages": 2,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 1380,
+                "pages": 2,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "三ツ星カラーズ",
+              "title_en": "Mitsuboshi Colors",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 1260,
+                    "pages": 6,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 1260,
+                "pages": 6,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "ナルト",
+              "title_en": "Naruto vol. 3",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_537e0083ea3df811",
+                  "metrics": {
+                    "time": 1200,
+                    "pages": 42,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "3"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "3"
+              ],
+              "metrics": {
+                "time": 1200,
+                "pages": 42,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "桜蘭高校ホスト部",
+              "title_en": "Ouran High School Host Club vol. 3",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_97624b6ab8f83988",
+                  "metrics": {
+                    "time": 1200,
+                    "pages": 24,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "3"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "3"
+              ],
+              "metrics": {
+                "time": 1200,
+                "pages": 24,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "しろくまカフェ",
+              "title_en": "Shirokuma Cafe",
+              "reader_count": 2,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 1080,
+                    "pages": 12,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                },
+                {
+                  "user_id": "p_9055e61be5d0d84d",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 1080,
+                "pages": 12,
+                "characters": null,
+                "sources": 2
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "レンタルおにいちゃん",
+              "title_en": "Rental Onii-chan",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 900,
+                    "pages": 16,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 900,
+                "pages": 16,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "玉藻の恋",
+              "title_en": "Tamamo no Koi",
+              "reader_count": 3,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                },
+                {
+                  "user_id": "p_c4fa88df445db409",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                },
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 840,
+                    "pages": 8,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 840,
+                "pages": 8,
+                "characters": null,
+                "sources": 3
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "スーと鯛ちゃん",
+              "title_en": "Suu to Tai-chan",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 240,
+                    "pages": 8,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 240,
+                "pages": 8,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "よつばと！",
+              "title_en": "Yotsuba&! vol. 6",
+              "reader_count": 2,
+              "readers": [
+                {
+                  "user_id": "p_c4fa88df445db409",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "6"
+                  ]
+                },
+                {
+                  "user_id": "p_ec838cc085d47092",
+                  "metrics": {
+                    "time": null,
+                    "pages": 190,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "4"
+                  ]
+                }
+              ],
+              "volume_count": 2,
+              "volume_labels": [
+                "4",
+                "6"
+              ],
+              "metrics": {
+                "time": null,
+                "pages": 190,
+                "characters": null,
+                "sources": 2
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "ふらいんぐうぃっち",
+              "title_en": "Flying Witch vol. 2",
+              "reader_count": 2,
+              "readers": [
+                {
+                  "user_id": "p_c4fa88df445db409",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "2"
+                  ]
+                },
+                {
+                  "user_id": "p_9055e61be5d0d84d",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                }
+              ],
+              "volume_count": 2,
+              "volume_labels": [
+                "1",
+                "2"
+              ],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 2
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "SPY×FAMILY",
+              "title_en": "SPY x FAMILY",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "からかい上手の高木さん",
+              "title_en": "Karakai Jouzu no Takagi-san",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "シャドーハウス",
+              "title_en": "Shadows House",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "極主夫道",
+              "title_en": "Gokushufudou (The Way of the Househusband) vol. 14",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_04d774ccc5665c3e",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "14"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "14"
+              ],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "猫には猫のごはん",
+              "title_en": "Neko ni ha neko no gohan",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "紡ぐ乙女と大正の月",
+              "title_en": "Tsumugu Otome to Taishou no Tsuki",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_356f523da4e1a4b7",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            }
+          ]
+        }
+      ]
+    },
+    "prose": {
+      "totals": {
+        "time": 64980,
+        "pages": 190,
+        "characters": 50400,
+        "sources": 10
+      },
+      "subcategories": [
+        {
+          "key": "novel",
+          "metrics": {
+            "time": 21600,
+            "pages": 0,
+            "characters": 50400,
+            "sources": 2
+          },
+          "titles": [
+            {
+              "title_ja": "北の砦にて",
+              "title_en": "Kita no Toride nite vol. 1",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_70069ae4660b7a32",
+                  "metrics": {
+                    "time": 14400,
+                    "pages": null,
+                    "characters": 33900,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "1"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "1"
+              ],
+              "metrics": {
+                "time": 14400,
+                "pages": null,
+                "characters": 33900,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "怪人二十面相",
+              "title_en": "Kaijin Nijuu Mensou (The Fiend with Twenty Faces)",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_edd3f0b66d635a10",
+                  "metrics": {
+                    "time": 7200,
+                    "pages": 0,
+                    "characters": 16500,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 7200,
+                "pages": 0,
+                "characters": 16500,
+                "sources": 1
+              },
+              "volumes": []
+            }
+          ]
+        },
+        {
+          "key": "light_novel",
+          "metrics": {
+            "time": 1860,
+            "pages": 8,
+            "characters": null,
+            "sources": 1
+          },
+          "titles": [
+            {
+              "title_ja": "くまクマ熊ベアー",
+              "title_en": "Kuma Kuma Kuma Bear",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 1860,
+                    "pages": 8,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 1860,
+                "pages": 8,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            }
+          ]
+        },
+        {
+          "key": "childrens_novel",
+          "metrics": {
+            "time": 25620,
+            "pages": 105,
+            "characters": null,
+            "sources": 3
+          },
+          "titles": [
+            {
+              "title_ja": "おチビがうちにやってきた",
+              "title_en": "Ochibi ga Uchi ni Yatte Kita book 3",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_c60a160e90b44e0c",
+                  "metrics": {
+                    "time": 14400,
+                    "pages": 80,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": 1,
+                  "volume_labels": [
+                    "3"
+                  ]
+                }
+              ],
+              "volume_count": 1,
+              "volume_labels": [
+                "3"
+              ],
+              "metrics": {
+                "time": 14400,
+                "pages": 80,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "ふしぎ駄菓子屋 銭天堂",
+              "title_en": "Fushigi Dagashiya (Zenitendou)",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_03cb1c1ad9a8a1bc",
+                  "metrics": {
+                    "time": 9300,
+                    "pages": 13,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 9300,
+                "pages": 13,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "にゃんにゃん探偵団",
+              "title_en": "Nyan Nyan Tanteidan",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 1920,
+                    "pages": 12,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 1920,
+                "pages": 12,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            }
+          ]
+        },
+        {
+          "key": "short_story",
+          "metrics": {
+            "time": 15900,
+            "pages": 39,
+            "characters": null,
+            "sources": 2
+          },
+          "titles": [
+            {
+              "title_ja": "冗談に殺す",
+              "title_en": "Joudan ni Korosu",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1393a7f932d7535f",
+                  "metrics": {
+                    "time": 13500,
+                    "pages": 25,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 13500,
+                "pages": 25,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "つるのおんがえし",
+              "title_en": "Tsuru no Ongaeshi (The Crane's Return of a Favor)",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_1ba024ce9dac3470",
+                  "metrics": {
+                    "time": 2400,
+                    "pages": 14,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": 2400,
+                "pages": 14,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            }
+          ]
+        },
+        {
+          "key": "nonfiction",
+          "metrics": {
+            "time": null,
+            "pages": 38,
+            "characters": null,
+            "sources": 2
+          },
+          "titles": [
+            {
+              "title_ja": "これで古典がよくわかる",
+              "title_en": "Kore de Koten ga Yoku Wakaru",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_27a4632193793a3b",
+                  "metrics": {
+                    "time": null,
+                    "pages": 38,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": 38,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            },
+            {
+              "title_ja": "小学生なら知っておきたい教養366",
+              "title_en": "Shougakusei nara Shitte Okitai Kyouyou 366",
+              "reader_count": 1,
+              "readers": [
+                {
+                  "user_id": "p_04d774ccc5665c3e",
+                  "metrics": {
+                    "time": null,
+                    "pages": null,
+                    "characters": null,
+                    "sources": 1
+                  },
+                  "volume_count": null,
+                  "volume_labels": []
+                }
+              ],
+              "volume_count": null,
+              "volume_labels": [],
+              "metrics": {
+                "time": null,
+                "pages": null,
+                "characters": null,
+                "sources": 1
+              },
+              "volumes": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

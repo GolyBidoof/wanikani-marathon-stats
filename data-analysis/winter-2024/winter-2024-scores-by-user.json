@@ -1,0 +1,486 @@
+{
+  "p_566455ef9f0ca831": {
+    "manga": {
+      "time": "09:01:15",
+      "pages": 856,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_edd3f0b66d635a10": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "02:15:00",
+      "pages": null,
+      "characters": 12900
+    },
+    "video_games": {
+      "time": "05:45:00",
+      "pages": null,
+      "characters": 43000
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_1199d682520dd84c": {
+    "manga": {
+      "time": "02:44:59",
+      "pages": 288,
+      "characters": null
+    },
+    "prose": {
+      "time": "04:02:29",
+      "pages": 72,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_b791a5ae49fe7338": {
+    "manga": {
+      "time": "02:37:00",
+      "pages": 250,
+      "characters": -99
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": 0,
+      "characters": 13099
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_37b419bae82c586c": {
+    "manga": {
+      "time": "06:10:00",
+      "pages": 222,
+      "characters": -26
+    },
+    "prose": {
+      "time": "00:35:00",
+      "pages": null,
+      "characters": 1526
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_537e0083ea3df811": {
+    "manga": {
+      "time": "04:05:00",
+      "pages": 292,
+      "characters": null
+    },
+    "prose": {
+      "time": "00:45:00",
+      "pages": 21,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_8ebcd33787bccc85": {
+    "manga": {
+      "time": "08:00:00",
+      "pages": 671,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_87e1b716bc57ebc8": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "10:00:00",
+      "pages": 292,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_dd8c78bdf8692e67": {
+    "manga": {
+      "time": "01:50:00",
+      "pages": 88,
+      "characters": 0
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": "00:10:00",
+      "pages": 0,
+      "characters": 1000
+    }
+  },
+  "p_355af373e0e65061": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "02:10:00",
+      "pages": 20,
+      "characters": null
+    },
+    "video_games": {
+      "time": "04:00:00",
+      "pages": 0,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_1ba024ce9dac3470": {
+    "manga": {
+      "time": "03:57:00",
+      "pages": 231,
+      "characters": 0
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": "01:40:00",
+      "pages": 0,
+      "characters": 5400
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_cec604f9d557b707": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": "08:51:00",
+      "pages": null,
+      "characters": 121400
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_519e5fd53bdff2d7": {
+    "manga": {
+      "time": "06:14:00",
+      "pages": 181,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_1393a7f932d7535f": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "04:30:00",
+      "pages": 32,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_6714fba1cb81ef8b": {
+    "manga": {
+      "time": "10:15:00",
+      "pages": 413,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_014c5a04f60694aa": {
+    "manga": {
+      "time": "03:27:00",
+      "pages": 190,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_79d697f68bc9b268": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "07:20:00",
+      "pages": 73,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_f206a1f46dc1eb82": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "07:00:00",
+      "pages": null,
+      "characters": 52000
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_fa44b63bdf01b631": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": "06:39:00",
+      "pages": null,
+      "characters": 3164
+    }
+  },
+  "p_65b0fd5316d90339": {
+    "manga": {
+      "time": null,
+      "pages": 115,
+      "characters": null
+    },
+    "prose": {
+      "time": null,
+      "pages": 3,
+      "characters": null
+    },
+    "video_games": {
+      "time": "01:30:00",
+      "pages": 0,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_03cb1c1ad9a8a1bc": {
+    "manga": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "prose": {
+      "time": "03:35:00",
+      "pages": 42,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  },
+  "p_cc8e0751f4298e47": {
+    "manga": {
+      "time": "02:25:00",
+      "pages": 188,
+      "characters": null
+    },
+    "prose": {
+      "time": "03:30:00",
+      "pages": 33,
+      "characters": null
+    },
+    "video_games": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    },
+    "others": {
+      "time": null,
+      "pages": null,
+      "characters": null
+    }
+  }
+}

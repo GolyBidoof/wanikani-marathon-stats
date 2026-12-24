@@ -4,6 +4,10 @@
 # Node
 node_modules/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # IDE
 .idea/
 .vscode/
@@ -19,3 +23,26 @@ build/
 .env
 .env.local
 .aider*
+
+# Local raw forum thread snapshots (contain public usernames)
+data-analysis/raw/
+
+# Internal analysis notes containing correction/discrepancy commentary
+data-analysis/*/*-audit.json
+data-analysis/*/curation.json
+data-analysis/*/*-sources.json
+data-analysis/*/*-sources-by-user.json
+data-analysis/*/*-category-wrapup.json
+
+# Any username <-> person ID mapping lists (keep local only)
+data-analysis/*map*.json
+data-analysis/*map*.csv
+data-analysis/*map*.tsv
+data-analysis/*map*.txt
+data-analysis/*mapping*
+data-analysis/*person*id*
+data-analysis/*username*id*
+data-analysis/*id-map*
+data-analysis/*id_map*
+data-analysis/person-id*
+data-analysis/person_id*

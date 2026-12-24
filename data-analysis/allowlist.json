@@ -1,0 +1,11 @@
+{
+  "description": "Person IDs whose usernames may be retained in generated analysis JSON files. Non-allowlisted people appear only by their stable person ID.",
+  "allowlist": [
+    "p_47cd98a1c82b06cb",
+    "p_fd3db656a2c2a638",
+    "p_7d3e7b3b0fb0efbd",
+    "p_37b419bae82c586c",
+    "p_001b76bc2854894e",
+    "p_e9bbf4d74e5a7a91"
+  ]
+}

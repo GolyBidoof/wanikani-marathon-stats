@@ -3,3 +3,4 @@ dist
 node_modules
 package-lock.json
 public/vendor
+data-analysis/*/*-reading-breakdown-*.json
