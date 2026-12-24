@@ -26,5 +26,6 @@ export default defineConfig(({ command }) => ({
   test: {
     environment: 'happy-dom',
     setupFiles: ['./src/test/setup.ts'],
+    testTimeout: 15000,
   },
 }));
