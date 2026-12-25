@@ -14,7 +14,7 @@ Generated 2026-12-25.
 
 Person identifiers are stable `p_<16 hex>` IDs. Across the anonymized derived outputs there are **134 distinct person IDs**. There are **0** legacy structured `user` fields and **0** email addresses. The only URLs are the 11 public readathon thread URLs.
 
-Usernames are retained only for the six allowlisted IDs configured in `data-analysis/allowlist.json`. The allowlist contains IDs only; username↔ID mapping lists are not stored in tracked files. Use the local tooling (`python3 data-analysis/anonymize_outputs.py --id USERNAME`) when a mapping is needed locally.
+Usernames are retained only for the thirteen allowlisted IDs configured in `data-analysis/allowlist.json`. The allowlist contains IDs only; username↔ID mapping lists are not stored in tracked files. Use the local tooling (`python3 data-analysis/anonymize_outputs.py --id USERNAME`) when a mapping is needed locally.
 
 All other people appear only by person ID. The audit scanned every username known from `data/users.json`, the raw readathon threads, and the curation inputs: **0 non-allowlisted username references remain** in derived outputs or curation files outside protected book-title strings.
 

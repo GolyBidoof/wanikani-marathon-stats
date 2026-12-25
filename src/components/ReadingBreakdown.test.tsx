@@ -923,11 +923,24 @@ describe('ReadingBreakdown', () => {
     expect(conanRow).toHaveTextContent('08:32:43');
     const conanReadersButton = within(conanRow).getByRole('button', { name: '5 readers' });
     fireEvent.click(conanReadersButton);
-    expect(conanReadersButton).toHaveAttribute('aria-expanded', 'false');
-    expect(conanRow).toHaveClass('is-selected');
-    expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
-    expect(screen.queryByText('…and 5 more!')).toBeNull();
+    expect(conanReadersButton).toHaveAttribute('aria-expanded', 'true');
+    const conanReaderRows = Array.from(
+      table.querySelectorAll('.reading-breakdown-reader-detail-row'),
+    ) as HTMLElement[];
+    expect(conanReaderRows).toHaveLength(2);
+    expect(conanReaderRows[0]).toHaveTextContent('Roags');
+    expect(conanReaderRows[0]).not.toHaveClass('reading-breakdown-reader-detail-row--aggregate');
+    expect(conanReaderRows[1]).toHaveClass('reading-breakdown-reader-detail-row--aggregate');
+    expect(conanReaderRows[1]).toHaveTextContent('…and 4 more!');
+    expect([...conanReaderRows[1].querySelectorAll('td')].map((cell) => cell.textContent)).toEqual([
+      '06:40:43',
+      '296 pages',
+      '',
+      '4 sources',
+      '',
+    ]);
     fireEvent.click(conanReadersButton);
+    expect(conanReadersButton).toHaveAttribute('aria-expanded', 'false');
 
     const koroRow = rowFor(table, /^暗殺教室/);
     expect(koroRow).toHaveTextContent('10:40:45');
