@@ -15,7 +15,7 @@ describe('ReadingBreakdown allowlist', () => {
   });
 
   it('hides the user reading breakdown when the person ID is not allowlisted', () => {
-    const { container } = render(<ReadingBreakdown username="Belerith" />);
+    const { container } = render(<ReadingBreakdown username="pocketcat" />);
     expect(container).toBeEmptyDOMElement();
   });
 

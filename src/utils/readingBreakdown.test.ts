@@ -619,14 +619,18 @@ describe('selected-marathon user breakdowns and volume preservation', () => {
     const frieren = titles.find((title) => title.titleJa === '葬送のフリーレン');
     expect(frieren).toMatchObject({
       readerCount: 9,
-      hiddenReaderCount: 7,
+      hiddenReaderCount: 6,
       volumeCount: 12,
       volumeLabels: ['1', '2', '3', '5', '6', '7', '8', '9', '10', '12', '14', '15'],
-      hiddenReaderMetrics: { time: 96720, pages: 1048, characters: null, sources: 20 },
+      hiddenReaderMetrics: { time: 85920, pages: 860, characters: null, sources: 19 },
       hiddenReaderVolumeLabels: ['1', '2', '3', '5', '6', '7', '9', '12'],
       metrics: { time: 142020, pages: 2114, sources: 30 },
     });
-    expect(frieren?.readers.map((reader) => reader.user)).toEqual(['araigoshi', 'shuly']);
+    expect(frieren?.readers.map((reader) => reader.user)).toEqual([
+      'araigoshi',
+      'DIO-Berry',
+      'shuly',
+    ]);
   });
 });
 
