@@ -65,13 +65,14 @@ describe('getMarathonReadingBreakdown', () => {
     expect(mangaTitles[0]).toMatchObject({
       titleJa: 'ひらやすみ',
       readerCount: 4,
-      hiddenReaderCount: 4,
+      hiddenReaderCount: 3,
       volumeCount: 4,
       volumeLabels: ['1', '2', '4', '7'],
       metrics: { time: 39960, pages: 822, characters: 6004, sources: 5 },
-      hiddenReaderMetrics: { time: 39960, pages: 822, characters: 6004, sources: 5 },
+      hiddenReaderMetrics: { time: 26340, pages: 662, characters: 6004, sources: 4 },
+      hiddenReaderVolumeLabels: ['1', '2', '7'],
     });
-    expect(mangaTitles[0].readers).toEqual([]);
+    expect(mangaTitles[0].readers.map((reader) => reader.user)).toEqual(['Aitoru']);
     expect(mangaTitles.find((title) => title.titleJa === '暗殺教室')).toMatchObject({
       readerCount: 1,
       hiddenReaderCount: 1,

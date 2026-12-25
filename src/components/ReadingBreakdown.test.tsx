@@ -909,15 +909,25 @@ describe('ReadingBreakdown', () => {
     expect(readersButton.closest('td')).toBe(hirayasumiRow.querySelectorAll('td')[3]);
     expect(readersButton).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(readersButton);
-    expect(readersButton).toHaveAttribute('aria-expanded', 'false');
-    expect(readersButton).toHaveAttribute('aria-pressed', 'true');
-    expect(hirayasumiRow).toHaveClass('is-selected');
-    expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
-    expect(screen.queryByText('…and 4 more!')).toBeNull();
-    expect(volumePopover).not.toBeVisible();
+    expect(readersButton).toHaveAttribute('aria-expanded', 'true');
+    const hirayasumiReaderRows = Array.from(
+      table.querySelectorAll('.reading-breakdown-reader-detail-row'),
+    ) as HTMLElement[];
+    expect(hirayasumiReaderRows).toHaveLength(2);
+    expect(hirayasumiReaderRows[0]).toHaveTextContent('Aitoru');
+    expect(within(hirayasumiReaderRows[0]).getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringContaining('user=Aitoru'),
+    );
+    expect(hirayasumiReaderRows[1]).toHaveTextContent('…and 3 more!');
+    expect(
+      [...hirayasumiReaderRows[1].querySelectorAll('td')].map((cell) => cell.textContent),
+    ).toEqual(['07:19:00', '662 pages', '6,004 characters', '4 sources', '']);
+    expect(volumePopover).toBeVisible();
     fireEvent.click(readersButton);
-    expect(readersButton).toHaveAttribute('aria-pressed', 'false');
-    expect(hirayasumiRow).not.toHaveClass('is-selected');
+    expect(readersButton).toHaveAttribute('aria-expanded', 'false');
+    expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
+    expect(volumePopover).not.toBeVisible();
 
     const conanRow = rowFor(table, /^名探偵コナン/);
     expect(conanRow).toHaveTextContent('08:32:43');
