@@ -956,11 +956,26 @@ describe('ReadingBreakdown', () => {
     expect(koroRow).toHaveTextContent('10:40:45');
     const koroReadersButton = within(koroRow).getByRole('button', { name: '1 reader' });
     fireEvent.click(koroReadersButton);
-    expect(koroReadersButton).toHaveAttribute('aria-expanded', 'false');
-    expect(koroRow).toHaveClass('is-selected');
-    expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
+    expect(koroReadersButton).toHaveAttribute('aria-expanded', 'true');
+    const koroReaderRows = Array.from(
+      table.querySelectorAll('.reading-breakdown-reader-detail-row'),
+    ) as HTMLElement[];
+    expect(koroReaderRows).toHaveLength(1);
+    expect(koroReaderRows[0]).toHaveTextContent('KrokiSan');
+    expect(within(koroReaderRows[0]).getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringContaining('user=KrokiSan'),
+    );
+    expect([...koroReaderRows[0].querySelectorAll('td')].map((cell) => cell.textContent)).toEqual([
+      '10:40:45',
+      '1,369 pages',
+      '',
+      '8 sources',
+      '',
+    ]);
     expect(screen.queryByText('…and 1 more!')).toBeNull();
     fireEvent.click(koroReadersButton);
+    expect(koroReadersButton).toHaveAttribute('aria-expanded', 'false');
 
     expect(screen.queryByText('trunklayer')).toBeNull();
     expect(screen.queryByText('coraldragonstar')).toBeNull();
@@ -1052,7 +1067,13 @@ describe('ReadingBreakdown', () => {
     const { container } = render(
       <ReadingBreakdown
         mode="allTime"
-        allTimeMarathonNames={['Summer 2024', 'Summer 2025', 'Winter 2026', 'Autumn 2025']}
+        allTimeMarathonNames={[
+          'Summer 2024',
+          'Fall 2024',
+          'Spring 2025',
+          'Autumn 2025',
+          'Winter 2026',
+        ]}
       />,
     );
     const table = screen.getByRole('table', {
@@ -1062,7 +1083,7 @@ describe('ReadingBreakdown', () => {
 
     const yotsubaRow = rowFor(table, /^よつばと！/);
     const titleButton = within(yotsubaRow).getByRole('button', { name: 'よつばと！' });
-    const readersButton = within(yotsubaRow).getByRole('button', { name: '9 readers' });
+    const readersButton = within(yotsubaRow).getByRole('button', { name: '8 readers' });
     const summer2024Button = within(yotsubaRow).getByRole('button', {
       name: 'Highlight readers who read in Summer 2024',
     });
@@ -1085,7 +1106,7 @@ describe('ReadingBreakdown', () => {
     expect(popover).toBeVisible();
     expect(activePills()).toEqual(['4', '6']);
     expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
-    expect(screen.queryByText('…and 9 more!')).toBeNull();
+    expect(screen.queryByText('…and 8 more!')).toBeNull();
 
     fireEvent.click(summer2024Button);
     expect(summer2024Button).toHaveAttribute('aria-pressed', 'false');
@@ -1097,7 +1118,7 @@ describe('ReadingBreakdown', () => {
     expect(readersButton).toHaveAttribute('aria-pressed', 'true');
     expect(yotsubaRow).toHaveClass('is-selected');
     expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
-    expect(screen.queryByText('…and 9 more!')).toBeNull();
+    expect(screen.queryByText('…and 8 more!')).toBeNull();
 
     fireEvent.click(readersButton);
     expect(readersButton).toHaveAttribute('aria-pressed', 'false');
@@ -1108,7 +1129,7 @@ describe('ReadingBreakdown', () => {
     expect(yotsubaRow).toHaveClass('is-selected');
     expect(readersButton).toHaveAttribute('aria-expanded', 'false');
     expect(table.querySelectorAll('.reading-breakdown-reader-detail-row')).toHaveLength(0);
-    expect(screen.queryByText('…and 9 more!')).toBeNull();
+    expect(screen.queryByText('…and 8 more!')).toBeNull();
 
     fireEvent.click(titleButton);
     expect(titleButton).toHaveAttribute('aria-pressed', 'false');

@@ -73,15 +73,17 @@ describe('getMarathonReadingBreakdown', () => {
       hiddenReaderVolumeLabels: ['1', '2', '7'],
     });
     expect(mangaTitles[0].readers.map((reader) => reader.user)).toEqual(['Aitoru']);
-    expect(mangaTitles.find((title) => title.titleJa === '暗殺教室')).toMatchObject({
+    const assassinationClassroom = mangaTitles.find((title) => title.titleJa === '暗殺教室');
+    expect(assassinationClassroom).toMatchObject({
       readerCount: 1,
-      hiddenReaderCount: 1,
+      hiddenReaderCount: 0,
       volumeCount: 8,
       volumeLabels: ['9', '10', '11', '12', '13', '14', '15', '16'],
       metrics: { time: 38445, pages: 1369, characters: null, sources: 8 },
-      hiddenReaderMetrics: { time: 38445, pages: 1369, characters: null, sources: 8 },
-      readers: [],
+      hiddenReaderMetrics: { time: null, pages: null, characters: null, sources: null },
+      hiddenReaderVolumeLabels: [],
     });
+    expect(assassinationClassroom?.readers.map((reader) => reader.user)).toEqual(['KrokiSan']);
     const conan = mangaTitles.find((title) => title.titleJa === '名探偵コナン');
     expect(conan).toMatchObject({
       readerCount: 5,
@@ -620,16 +622,17 @@ describe('selected-marathon user breakdowns and volume preservation', () => {
     const frieren = titles.find((title) => title.titleJa === '葬送のフリーレン');
     expect(frieren).toMatchObject({
       readerCount: 9,
-      hiddenReaderCount: 6,
+      hiddenReaderCount: 5,
       volumeCount: 12,
       volumeLabels: ['1', '2', '3', '5', '6', '7', '8', '9', '10', '12', '14', '15'],
-      hiddenReaderMetrics: { time: 85920, pages: 860, characters: null, sources: 19 },
-      hiddenReaderVolumeLabels: ['1', '2', '3', '5', '6', '7', '9', '12'],
+      hiddenReaderMetrics: { time: 60420, pages: 648, characters: null, sources: 11 },
+      hiddenReaderVolumeLabels: ['1', '2', '5'],
       metrics: { time: 142020, pages: 2114, sources: 30 },
     });
     expect(frieren?.readers.map((reader) => reader.user)).toEqual([
       'araigoshi',
       'DIO-Berry',
+      'mitrac',
       'shuly',
     ]);
   });
